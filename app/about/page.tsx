@@ -148,6 +148,9 @@ export default function AboutPage() {
 
                   GITHUB
                 </a>
+                <a href="/Diya Adhikari resume.pdf" target="_blank" rel="noopener noreferrer" className="hover:opacity-50" >
+                  Resume
+                </a>
               </div>
             </div>
           </div>
