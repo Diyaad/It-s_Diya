@@ -3,34 +3,49 @@
 :root {
   --background: #ffffff;
   --foreground: #171717;
+  /* Defining a standard border color for your grid lines */
+  --border-subtle: rgba(0, 0, 0, 0.1);
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-border-subtle: var(--border-subtle);
+  
+  /* Map Tailwind's default sans to your Syne font variable */
+  --font-sans: var(--font-syne), ui-sans-serif, system-ui, sans-serif;
+  
+  /* Smooth transitions for your project card flips */
+  --transition-timing-function-perspective: cubic-bezier(0.4, 0, 0.2, 1);
 }
 
+/* Force light mode even if user has dark mode system settings */
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --background: #ffffff; 
+    --foreground: #171717;
   }
 }
 
 * {
   box-sizing: border-box;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 html,
 body {
   width: 100%;
   overflow-x: hidden;
-}
-
-body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+}
+
+/* Utility for the 'Activities' horizontal scroll */
+@utility no-scrollbar {
+  &::-webkit-scrollbar {
+    display: none;
+  }
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }

@@ -1,24 +1,16 @@
 import type { Metadata } from "next";
-import "./globals.css";
 import { Syne } from "next/font/google";
+import "./globals.css";
 
-export const syne = Syne({
+const syne = Syne({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700", "800"],
-  variable: "--font-syne",
+  variable: "--font-syne", // This must match the variable in globals.css
 });
 
-export const viewport = {
-  width: "device-width",
-  initialScale: 1,
-};
-
 export const metadata: Metadata = {
-  title: "Diya's Portfolio",
-  description: "Diya's Portfolio",
-  icons: {
-    icon: "/favicon.ico",
-  },
+  title: "Diya Adhikari",
+  description: "Computer Science & Business Analytics",
 };
 
 export default function RootLayout({
@@ -28,7 +20,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
-      <body className={`${syne.variable} ${syne.className} antialiased`}>
+      <body className={`${syne.variable} font-sans antialiased`}>
         {children}
       </body>
     </html>
