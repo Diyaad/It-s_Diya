@@ -54,7 +54,7 @@ export default function Home() {
           position: "absolute",
           top: "24px",
           left: isMobile ? "24px" : "96px",
-          scale: isMobile ? 0.5 : 0.35, // Larger mobile scale
+          scale: isMobile ? 0.5 : 0.35, 
           xPercent: 0,
           yPercent: 0,
           transformOrigin: "left top",
@@ -90,7 +90,7 @@ export default function Home() {
         .to(nameRef.current, {
           delay: 0.8,
           duration: 1.5,
-          scale: isMobile ? 0.5 : 0.35, // Larger mobile scale
+          scale: isMobile ? 0.5 : 0.35,
           top: "24px",
           left: isMobile ? "24px" : "96px",
           xPercent: 0,
@@ -122,7 +122,6 @@ export default function Home() {
 
   return (
     <>
-      {/* Diya Logo - text-8xl for mobile sharpness */}
       <div
         ref={nameRef}
         className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-[110] flex overflow-hidden text-8xl md:text-9xl font-bold tracking-tighter text-black pointer-events-none"
@@ -134,14 +133,8 @@ export default function Home() {
         ))}
       </div>
 
-      <div
-        ref={preloaderRef}
-        className="fixed inset-0 z-[100] flex items-center justify-center bg-white"
-      >
-        <p
-          ref={subRef}
-          className="mt-40 text-xs md:text-sm uppercase tracking-[0.3em] font-medium text-gray-500 text-center px-6"
-        >
+      <div ref={preloaderRef} className="fixed inset-0 z-[100] flex items-center justify-center bg-white">
+        <p ref={subRef} className="mt-40 text-xs md:text-sm uppercase tracking-[0.3em] font-medium text-gray-500 text-center px-6">
           Curious, Analytical, Creative
         </p>
       </div>
@@ -157,7 +150,6 @@ export default function Home() {
           </nav>
 
           <section className="grid grid-cols-1 md:grid-cols-12 gap-4">
-            {/* Intro Text & Conference Box */}
             <div className="col-span-1 md:col-span-6 flex flex-col gap-4 h-auto md:h-[600px]">
               <div className="md:h-[25%] flex items-start">
                 <p className="text-base md:text-lg font-medium leading-snug text-black py-4 md:py-0">
@@ -166,83 +158,41 @@ export default function Home() {
                   Technology Consulting & Business Operations.
                 </p>
               </div>
-              <div className="h-[300px] md:flex-1 bg-[#B8C6F1] rounded-3xl relative overflow-hidden">
-                <Image
-                  src={conference}
-                  alt="Conference"
-                  fill
-                  sizes="(max-width: 768px) 100vw, 50vw"
-                  className="object-cover scale-110 object-[center_70%]"
-                />
+              <div className="h-[300px] md:flex-1 bg-[#B8C6F1] rounded-3xl relative overflow-hidden shadow-xl shadow-black/5">
+                <Image src={conference} alt="Conference" fill className="object-cover scale-110 object-[center_70%]" />
               </div>
             </div>
 
-            {/* Profile/Nepal Image */}
-            <div className="col-span-1 md:col-span-6 h-[400px] md:h-[600px] overflow-hidden bg-[#E2E8C0] rounded-3xl relative">
-              <Image
-                src={unNepal}
-                alt="Profile"
-                fill
-                sizes="(max-width: 768px) 100vw, 50vw"
-                className="object-cover scale-105 object-[center_90%]"
-              />
+            <div className="col-span-1 md:col-span-6 h-[400px] md:h-[600px] overflow-hidden bg-[#E2E8C0] rounded-3xl relative shadow-xl shadow-black/5">
+              <Image src={unNepal} alt="Profile" fill className="object-cover scale-105 object-[center_90%]" />
             </div>
 
-            {/* NYCBpw Image */}
-            <div className="col-span-1 md:col-span-7 bg-[#F1B8D9] rounded-3xl h-60 md:h-80 relative overflow-hidden">
-              <Image
-                src={nycBpw}
-                alt="NYC BPW"
-                fill
-                sizes="(max-width: 768px) 100vw, 50vw"
-                className="object-cover object-center"
-              />
+            <div className="col-span-1 md:col-span-7 bg-[#F1B8D9] rounded-3xl h-60 md:h-80 relative overflow-hidden shadow-xl shadow-black/5">
+              <Image src={nycBpw} alt="NYC BPW" fill className="object-cover object-center" />
             </div>
 
-            {/* Meal Planner Image */}
-            <div className="col-span-1 md:col-span-5 bg-[#89a3d7] rounded-3xl h-60 md:h-80 relative overflow-hidden">
-              <Image
-                src={mealPlanner}
-                alt="Meal Planner"
-                fill
-                sizes="(max-width: 768px) 100vw, 33vw"
-                className="object-cover scale-100 object-[center_center]"
-              />
+            <div className="col-span-1 md:col-span-5 bg-[#89a3d7] rounded-3xl h-60 md:h-80 relative overflow-hidden shadow-xl shadow-black/5">
+              <Image src={mealPlanner} alt="Meal Planner" fill className="object-cover object-center" />
             </div>
           </section>
         </main>
 
         <section className="bg-[#1A1816] py-16 px-6 md:px-24 text-white overflow-hidden mt-20">
           <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-12 gap-6">
-            <h2 className="text-4xl md:text-6xl font-bold uppercase tracking-tighter">
-              Current Activities
-            </h2>
+            <h2 className="text-4xl md:text-6xl font-bold uppercase tracking-tighter">Current Activities</h2>
             <div className="flex gap-4">
-              <button
-                onClick={() => scroll("left")}
-                className="w-10 h-10 md:w-12 md:h-12 flex items-center justify-center border border-white/20 rounded-full hover:bg-white hover:text-black transition-all"
-              >
-                ←
-              </button>
-              <button
-                onClick={() => scroll("right")}
-                className="w-10 h-10 md:w-12 md:h-12 flex items-center justify-center border border-white/20 rounded-full hover:bg-white hover:text-black transition-all"
-              >
-                →
-              </button>
+              <button onClick={() => scroll("left")} className="w-10 h-10 md:w-12 md:h-12 flex items-center justify-center border border-white/20 rounded-full hover:bg-white hover:text-black transition-all">←</button>
+              <button onClick={() => scroll("right")} className="w-10 h-10 md:w-12 md:h-12 flex items-center justify-center border border-white/20 rounded-full hover:bg-white hover:text-black transition-all">→</button>
             </div>
           </div>
-          <div
-            ref={scrollRef}
-            className="flex gap-6 overflow-x-auto no-scrollbar pb-4 scroll-smooth items-start"
-          >
-            <div className="h-[300px] md:h-[450px] w-[280px] md:w-[600px] bg-[#B8C6F1] relative overflow-hidden rounded-3xl flex-shrink-0">
+          <div ref={scrollRef} className="flex gap-6 overflow-x-auto no-scrollbar pb-4 scroll-smooth items-start">
+            <div className="h-[300px] md:h-[450px] w-[280px] md:w-[600px] bg-[#B8C6F1] relative overflow-hidden rounded-3xl flex-shrink-0 shadow-2xl">
               <Image src={unhq} alt="UNHQ" fill className="object-cover object-[center,90%]" />
             </div>
-            <div className="h-[300px] md:h-[450px] w-auto bg-[#B8C6F1] relative overflow-hidden rounded-3xl flex-shrink-0">
+            <div className="h-[300px] md:h-[450px] w-auto bg-[#B8C6F1] relative overflow-hidden rounded-3xl flex-shrink-0 shadow-2xl">
               <Image src={blackCoat} alt="Diya" className="h-full w-auto object-cover" />
             </div>
-            <div className="h-[300px] md:h-[450px] w-[280px] md:w-[600px] bg-[#B8C6F1] relative overflow-hidden rounded-3xl flex-shrink-0">
+            <div className="h-[300px] md:h-[450px] w-[280px] md:w-[600px] bg-[#B8C6F1] relative overflow-hidden rounded-3xl flex-shrink-0 shadow-2xl">
               <Image src={conference} alt="Conference" fill className="object-cover object-[center,90%]" />
             </div>
           </div>
@@ -251,9 +201,7 @@ export default function Home() {
         <section className="bg-white py-16 px-6 md:px-24 text-black overflow-hidden">
           <div className="flex justify-between items-end mb-12">
             <div className="max-w-4xl">
-              <h2 className="text-4xl md:text-6xl mb-4 font-bold uppercase tracking-tighter">
-                Leadership & Projects
-              </h2>
+              <h2 className="text-4xl md:text-6xl mb-4 font-bold uppercase tracking-tighter">Leadership & Projects</h2>
               <div className="text-base md:text-lg font-medium text-gray-700">
                 <Link href="/projects" className="flex items-center gap-1 group text-black no-underline">
                   Dive In <span className="text-xl transition-transform group-hover:translate-x-1">→</span>
@@ -280,7 +228,8 @@ function Card({ frontColor, backColor, title, description, subTitle, tools, imag
   return (
     <div className="group h-[350px] md:h-[400px] [perspective:1000px] cursor-pointer" onClick={() => setIsFlipped(!isFlipped)}>
       <div className={`relative w-full h-full transition-all duration-500 [transform-style:preserve-3d] ${isFlipped ? "[transform:rotateY(180deg)]" : ""}`}>
-        <div className="absolute inset-0 w-full h-full rounded-3xl gap-2 flex flex-col [backface-visibility:hidden]" style={{ backgroundColor: frontColor }}>
+        {/* Front Side with Shadow */}
+        <div className="absolute inset-0 w-full h-full rounded-3xl gap-2 flex flex-col [backface-visibility:hidden] shadow-xl shadow-black/5 group-hover:shadow-2xl group-hover:shadow-black/10 transition-shadow duration-300" style={{ backgroundColor: frontColor }}>
           <div className="flex-1 flex items-start relative justify-center overflow-hidden">
             <Image src={image} alt={title} fill sizes="(max-width: 768px) 100vw, 33vw" className="w-full h-full object-cover object-[center_80%] rounded-t-3xl" />
           </div>
@@ -289,7 +238,8 @@ function Card({ frontColor, backColor, title, description, subTitle, tools, imag
             <p className="text-xs md:text-sm text-black/70">{subTitle}</p>
           </div>
         </div>
-        <div className="absolute inset-0 w-full h-full rounded-3xl p-6 md:p-8 flex flex-col justify-center text-left [backface-visibility:hidden] [transform:rotateY(180deg)]" style={{ backgroundColor: backColor }}>
+        {/* Back Side with Shadow */}
+        <div className="absolute inset-0 w-full h-full rounded-3xl p-6 md:p-8 flex flex-col justify-center text-left [backface-visibility:hidden] [transform:rotateY(180deg)] shadow-xl shadow-black/5" style={{ backgroundColor: backColor }}>
           <div className="space-y-2 md:space-y-4">
             <p className="text-lg md:text-xl font-bold text-black/80 pb-2 md:pb-6">{subTitle}</p>
             <div>

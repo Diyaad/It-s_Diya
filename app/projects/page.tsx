@@ -38,13 +38,13 @@ const ProjectCard = ({
           isFlipped ? "[transform:rotateY(180deg)]" : ""
         }`}
       >
-        {/* Front Side */}
+        {/* Front Side - Added Shadow and Hover Lift */}
         <div
-          className="absolute inset-0 w-full h-full rounded-3xl gap-2 flex flex-col [backface-visibility:hidden]"
+          className="absolute inset-0 w-full h-full rounded-3xl gap-2 flex flex-col [backface-visibility:hidden] shadow-xl shadow-black/5 group-hover:shadow-2xl group-hover:shadow-black/15 transition-all duration-300"
           style={{ backgroundColor: frontColor }}
         >
           {/* Top Image Area */}
-          <div className="relative w-full h-[65%] overflow-hidden rounded-t-3xl">
+          <div className="relative w-full h-[60%] overflow-hidden rounded-t-3xl">
             <Image
               src={image}
               alt={title}
@@ -63,9 +63,9 @@ const ProjectCard = ({
           </div>
         </div>
 
-        {/* Back Side */}
+        {/* Back Side - Added Shadow */}
         <div
-          className="absolute inset-0 w-full h-full rounded-3xl p-8 flex flex-col justify-center text-left [backface-visibility:hidden] [transform:rotateY(180deg)]"
+          className="absolute inset-0 w-full h-full rounded-3xl p-8 flex flex-col justify-center text-left [backface-visibility:hidden] [transform:rotateY(180deg)] shadow-xl shadow-black/5"
           style={{ backgroundColor: backColor }}
         >
           <div className="space-y-4">
@@ -95,7 +95,7 @@ const ProjectCard = ({
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-black font-bold underline text-sm mt-4 block"
-                  onClick={(e) => e.stopPropagation()} // Prevent flip when clicking link
+                  onClick={(e) => e.stopPropagation()} 
                 >
                   View Project →
                 </a>
@@ -115,7 +115,6 @@ export default function ProjectsPage() {
     const ctx = gsap.context(() => {
       const tl = gsap.timeline();
 
-      // Set initial states
       gsap.set(".project-card", { y: 100, opacity: 0 });
 
       tl.fromTo(
@@ -158,7 +157,7 @@ export default function ProjectsPage() {
       tools: "Figma",
       description:
         "Designed a meal planner app prototype with a focus on usability and accessibility, applying UX/UI principles to make everyday planning easier.",
-      link: "https://www.figma.com/proto/LamdFTSracByZCVWqcxcMz/Meal-planner?node-id=18-19&viewport=236%2C358%2C0.06&t=Du7cG8vl5ie6WCga-1&scaling=scale-down&content-scaling=fixed&starting-point-node-id=18%3A19&page-id=8%3A11",
+      link: "https://www.figma.com/proto/eGTG38HbaNxUpDu7G5Ygro/8---left-no-crumbs?node-id=8-11",
     },
     {
       frontColor: "#B8C6F1",
@@ -169,7 +168,7 @@ export default function ProjectsPage() {
       tools: "Figma, Accessibility Considerations",
       description:
         "Created a landing page prototype for NFBPWC New York’s website, focusing on clear structure and accessibility for a diverse audience.",
-      link: "https://www.figma.com/proto/eGTG38HbaNxUpDu7G5Ygro/8---left-no-crumbs?node-id=8-11",
+      link: "https://www.figma.com/design/eGTG38HbaNxUpDu7G5Ygro/8---left-no-crumbs?node-id=2120-1668",
     },
     {
       frontColor: "#D9EAF1",
@@ -239,7 +238,7 @@ export default function ProjectsPage() {
       </header>
 
       <main className="px-6 md:px-24 pb-24">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
           {projectList.map((project, index) => (
             <ProjectCard key={index} {...project} />
           ))}
