@@ -149,7 +149,7 @@ export default function AboutPage() {
                 <a href="https://github.com/Diyaad" target="_blank" rel="noopener noreferrer" className="hover:opacity-50">
                   GITHUB
                 </a>
-                <a href="/Diya Adhikari resume.pdf" target="_blank" rel="noopener noreferrer" className="hover:opacity-50" >
+                <a href="https://docs.google.com/document/d/1I8r2fQBY8rn7mspzPm407BPHORBX6zd4IjvnFVcpcTo/edit?usp=sharing" target="_blank" rel="noopener noreferrer" className="hover:opacity-50" >
                   Resume
                 </a>
               </div>

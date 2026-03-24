@@ -316,7 +316,7 @@ function Footer() {
         <div className="flex gap-6 md:gap-8 text-xs md:text-sm font-semibold uppercase tracking-wider text-black">
           <a href="https://www.linkedin.com/in/diyaadh/" target="_blank" rel="noopener noreferrer" className="hover:opacity-50">LinkedIn</a>
           <a href="https://github.com/Diyaad" target="_blank" rel="noopener noreferrer" className="hover:opacity-50">GitHub</a>
-          <a href="/Diya Adhikari resume.pdf" target="_blank" rel="noopener noreferrer" className="hover:opacity-50">Resume</a>
+          <a href="https://docs.google.com/document/d/1I8r2fQBY8rn7mspzPm407BPHORBX6zd4IjvnFVcpcTo/edit?usp=sharing" target="_blank" rel="noopener noreferrer" className="hover:opacity-50">Resume</a>
         </div>
       </div>
     </footer>
