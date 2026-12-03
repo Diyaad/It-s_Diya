@@ -1,0 +1,283 @@
+{
+  "theme": {
+    "hue": 262,
+    "direction": 1
+  },
+  "hero": {
+    "name": "Diya Adhikari",
+    "tagline": "Designer and developer",
+    "headline": "",
+    "subheading": "I design interfaces and build them myself. Research data, hiring, a neighborhood store's shelf.",
+    "location": "Austin, Texas · From Nepal · B.S. Computer Science and Business Analytics, 2026",
+    "images": [
+      {
+        "src": "/linkedinpp.jpeg",
+        "alt": "Diya Adhikari",
+        "position": "50% 30%"
+      },
+      {
+        "src": "/UN-NEPAL.jpeg",
+        "alt": "Seated behind the Nepal placard at the United Nations",
+        "position": "40% 62%"
+      },
+      {
+        "src": "/flags.jpeg",
+        "alt": "Beside a tree of world flags",
+        "position": "68% 50%"
+      }
+    ]
+  },
+  "about": {
+    "label": "About",
+    "paragraphs": [
+      "I'm curious about how things work, why people make the decisions they do, and how technology can make complicated things a little simpler.",
+      "My path has taken me from Nepal to the United States, from studying biology to exploring the intersection of computer science and business. I'm less interested in staying within one discipline and more interested in following a good question wherever it leads.",
+      "I like building things, whether that's an AI-powered tool, a system that makes research easier to navigate, or a way to turn messy data into something meaningful.",
+      "When I'm not building something, I'm usually exploring somewhere new, spending time outdoors, or behind a camera looking for a perspective I might have missed. And I sing: on stage, at events, or just at home."
+    ],
+    "image": "/black-coat.jpeg",
+    "imageAlt": "Diya in a black coat by a pond, under autumn trees",
+    "imagePosition": "55% 40%",
+    "caption": "CCSC Eastern Conference, 2025"
+  },
+  "projects": [
+    {
+      "slug": "hutto-liquor",
+      "title": "Hutto Liquor",
+      "descriptor": "Designed and built",
+      "year": "2026",
+      "tools": "",
+      "description": "A phone-first website for a neighborhood liquor store in Hutto, Texas. Search and 13 categories up top, a page for every product, 138 Texas-made picks, and Call, Map and Catalog always in reach.",
+      "image": "/hutto-liquor.jpg",
+      "imagePosition": "0% 0%",
+      "link": "https://huttoliquor.netlify.app",
+      "linkLabel": "huttoliquor.netlify.app"
+    },
+    {
+      "slug": "nfbpwc-landing-page",
+      "title": "NFBPWC New York",
+      "descriptor": "Landing page, Figma",
+      "year": "Spring 2026",
+      "tools": "Figma, Accessibility Considerations",
+      "description": "A landing page prototype for NFBPWC New York's website, with a clear structure and accessibility for a diverse audience.",
+      "image": "/nyc-bpw.jpeg",
+      "imagePosition": "2% 88%",
+      "link": "https://www.figma.com/design/eGTG38HbaNxUpDu7G5Ygro/8---left-no-crumbs?node-id=2120-1668",
+      "linkLabel": "Open in Figma"
+    },
+    {
+      "slug": "scientific-knowledge-graph",
+      "title": "PRISM",
+      "descriptor": "Knowledge graph, NSF MagLab",
+      "year": "2026",
+      "tools": "Neo4j, Python, Docling, LangExtract",
+      "description": "PRISM links research papers at the National High Magnetic Field Laboratory to the raw data behind them: 805 papers, 4,886 records, 11,691 connections. It cuts lookup time by up to 10 hours a week, and was featured by NSF.",
+      "image": "/NHMFL.JPG",
+      "stat": {
+        "value": "805",
+        "label": "papers linked back to their data"
+      }
+    },
+    {
+      "slug": "ai-recruiting-pipeline",
+      "title": "AI Recruiting Pipeline",
+      "descriptor": "Workflow, Next.js and Gemini",
+      "year": "2026",
+      "tools": "Next.js, TypeScript, Supabase, Gemini AI, Slack API",
+      "description": "Hiring ran on email back-and-forth, with recruiters chasing scheduling by hand. This workflow puts resume screening, interview scheduling, offer generation and Slack onboarding in one place.",
+      "image": "/hiring-pipeline.png",
+      "imagePosition": "50% 15%",
+      "stat": {
+        "value": "6",
+        "label": "hiring steps in one workflow"
+      }
+    },
+    {
+      "slug": "meal-planner",
+      "title": "Meal Planner",
+      "descriptor": "App prototype, Figma",
+      "year": "Spring 2025",
+      "tools": "Figma",
+      "description": "A meal planner app prototype focused on usability and accessibility, to make everyday planning easier.",
+      "image": "/meal planner.jpeg",
+      "imagePosition": "48% 21%",
+      "link": "https://www.figma.com/proto/eGTG38HbaNxUpDu7G5Ygro/8---left-no-crumbs?node-id=8-11",
+      "linkLabel": "Open the prototype"
+    },
+    {
+      "slug": "omni-analytics",
+      "title": "Analytics Internship, Omni Management Corp",
+      "descriptor": "Data & Financial Operations",
+      "year": "2026",
+      "tools": "QuickBooks, OneDrive",
+      "description": "Client tax documents lived on flash drives that broke and caught viruses. Automated QuickBooks invoice tracking and P&L reporting, and moved reconciliation to digital intake, saving about 10 hours a week of manual handling.",
+      "image": "/omni-management.png",
+      "imagePosition": "50% 25%",
+      "stat": {
+        "value": "~10 hrs",
+        "label": "of manual work saved each week"
+      },
+      "hidden": true
+    },
+    {
+      "slug": "alumni-donor-analytics",
+      "title": "Evaluation of Alumni Donors",
+      "descriptor": "Data Analytics & Financial Insights",
+      "year": "Fall 2025",
+      "tools": "Power BI, Excel, Data Analysis",
+      "description": "Analyzed university donor data to identify giving patterns and predict donor behavior. Key findings included tracking organizational contributions totaling $34.5M.",
+      "image": "/donor.jpeg",
+      "imagePosition": "44% 0%",
+      "link": "https://docs.google.com/presentation/d/1Ca4__uGOvJOnWx6yB_oh-cajBbk7UNHW/edit?usp=sharing",
+      "stat": {
+        "value": "$34.5M",
+        "label": "in contributions traced"
+      },
+      "hidden": true
+    }
+  ],
+  "photography": {
+    "label": "Photo wall",
+    "photos": [
+      {
+        "src": "/nature-photography/nature-01.jpg",
+        "alt": "A porch bench beneath live oaks"
+      },
+      {
+        "src": "/nature-photography/nature-02.jpg",
+        "alt": "A palm against drifting clouds"
+      },
+      {
+        "src": "/nature-photography/nature-03.jpg",
+        "alt": "Dusk settling over the treeline"
+      },
+      {
+        "src": "/nature-photography/nature-04.jpg",
+        "alt": "Cliffs above the tide"
+      },
+      {
+        "src": "/nature-photography/nature-05.jpg",
+        "alt": "An overlook where the waves break"
+      },
+      {
+        "src": "/nature-photography/nature-06.jpg",
+        "alt": "Waves rolling in at dusk"
+      },
+      {
+        "src": "/nature-photography/nature-07.jpg",
+        "alt": "Rice fields at golden hour",
+        "position": "50% 62%"
+      },
+      {
+        "src": "/nature-photography/nature-08.jpg",
+        "alt": "Pines holding the last light"
+      },
+      {
+        "src": "/nature-photography/nature-09.jpg",
+        "alt": "Low tide, blue hour"
+      },
+      {
+        "src": "/nature-photography/nature-10.jpg",
+        "alt": "Coral clouds over the trees"
+      },
+      {
+        "src": "/nature-photography/nature-11.jpg",
+        "alt": "A quiet road under the pines"
+      },
+      {
+        "src": "/nature-photography/nature-12.jpg",
+        "alt": "Pink sky through pine needles"
+      },
+      {
+        "src": "/nature-photography/nature-13.jpg",
+        "alt": "A full moon over the skyline",
+        "position": "38% 50%"
+      },
+      {
+        "src": "/nature-photography/nature-14.jpg",
+        "alt": "Rocks at the shore, blue hour",
+        "position": "50% 58%"
+      },
+      {
+        "src": "/nature-photography/nature-15.jpg",
+        "alt": "Sunlight through the forest path"
+      },
+      {
+        "src": "/nature-photography/nature-16.jpg",
+        "alt": "A stream through the park"
+      },
+      {
+        "src": "/nature-photography/nature-17.jpg",
+        "alt": "The sky just after sunset",
+        "position": "50% 38%"
+      }
+    ]
+  },
+  "connect": {
+    "label": "Contact",
+    "heading": "Say hello",
+    "email": "diyaad2060@gmail.com",
+    "links": [
+      {
+        "label": "LinkedIn",
+        "href": "https://www.linkedin.com/in/diyaadh/"
+      },
+      {
+        "label": "GitHub",
+        "href": "https://github.com/Diyaad"
+      },
+      {
+        "label": "Resume",
+        "href": "/Diya-Adhikari-Resume.pdf"
+      }
+    ],
+    "footer": "© 2026 Diya Adhikari"
+  },
+  "sections": [
+    {
+      "id": "hero",
+      "type": "hero"
+    },
+    {
+      "id": "build",
+      "type": "build"
+    },
+    {
+      "id": "work",
+      "type": "work"
+    },
+    {
+      "id": "about",
+      "type": "about"
+    },
+    {
+      "id": "photos",
+      "type": "photography"
+    },
+    {
+      "id": "writing",
+      "type": "writing"
+    },
+    {
+      "id": "contact",
+      "type": "connect"
+    }
+  ],
+  "writing": {
+    "label": "Writing",
+    "intro": "A short piece every month, on whatever I've been thinking about.",
+    "profile": "https://medium.com/@diyaad2060",
+    "posts": [
+      {
+        "title": "Life Choices",
+        "month": "November 2026",
+        "href": "https://medium.com/@diyaad2060/life-choices-cceb87dac5c9"
+      },
+      {
+        "title": "POV: Your Dreams Are Not Your Own",
+        "month": "August 2025",
+        "href": "https://medium.com/@diyaad2060/pov-your-dreams-are-not-your-own-438bbe6bfbd3"
+      }
+    ]
+  }
+}

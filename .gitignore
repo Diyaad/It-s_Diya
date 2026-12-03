@@ -39,3 +39,11 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# local photo originals and placeholders (not used by the site)
+/nature-photography-originals/
+/nepal picture/
+/_unused-placeholders/
+
+# local agent settings and notes
+/.claude/settings.local.json
