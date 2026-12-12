@@ -8,7 +8,6 @@ const external = (href: string) => /^https?:/.test(href);
 const linkProps = (href: string) => (external(href) ? { target: "_blank", rel: "noopener noreferrer" } : {});
 
 export function HeroSection({ hero }: { hero: SiteContent["hero"] }) {
-  const side = hero.location.split("·").map((s) => s.trim()).filter(Boolean);
   return (
     <section className="hero band dark">
       <div className="wrap" style={{ width: "100%" }}>
@@ -16,14 +15,7 @@ export function HeroSection({ hero }: { hero: SiteContent["hero"] }) {
         <NameBox name={hero.name} />
       </div>
       <div className="wrap hfoot" style={{ width: "100%" }}>
-        <div>
-          <p className="big">{hero.subheading}</p>
-        </div>
-        <div className="side">
-          {side.map((s) => (
-            <span key={s}>{s}</span>
-          ))}
-        </div>
+        <p className="big">{hero.subheading}</p>
       </div>
     </section>
   );
@@ -131,7 +123,6 @@ export function SiteFooter({ connect }: { connect: SiteContent["connect"] }) {
     <footer className="foot">
       <div className="wrap">
         <span>{connect.footer}</span>
-        <span>Austin, TX</span>
       </div>
     </footer>
   );

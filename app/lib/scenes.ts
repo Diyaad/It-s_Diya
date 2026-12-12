@@ -12,7 +12,7 @@ export interface Scene {
   timeline: (q: Query) => gsap.core.Timeline;
 }
 
-const C = { ink: "#141414", cream: "#f2efe8", red: "#dc143c", mute: "#6b675f", line: "#dcd7cc", paper: "#fbfaf6", grey: "#c9c3b6" };
+const C = { ink: "#141414", cream: "#ffffff", red: "#dc143c", mute: "#6b6b6b", line: "#e4e4e4", paper: "#fafafa", grey: "#cfcfcf" };
 const MONO = "var(--font-plex-mono), ui-monospace, monospace";
 
 // Small deterministic random, so the server and the browser draw the same graph.
@@ -49,7 +49,7 @@ export const SCENES: Record<string, Scene> = {
     alt: "Animation: the Hutto Liquor site on a phone. A search for Texas-made picks out the Texas-made bottles, then the Call button is tapped.",
     svg() {
       const chips = [[6, 104], [114, 78], [197, 70], [270, 63], [337, 51]]
-        .map(([x, w], i) => `<rect class="${i === 4 ? "chipon" : ""}" x="${x}" y="146" width="${w}" height="44" rx="22" fill="#fff" stroke="#d4cec2" stroke-width="1.5"/><rect x="${x + 16}" y="164" width="${w - 32}" height="8" rx="4" fill="${i === 4 ? "#e9b3bf" : C.grey}"/>`)
+        .map(([x, w], i) => `<rect class="${i === 4 ? "chipon" : ""}" x="${x}" y="146" width="${w}" height="44" rx="22" fill="#fff" stroke="#d6d6d6" stroke-width="1.5"/><rect x="${x + 16}" y="164" width="${w - 32}" height="8" rx="4" fill="${i === 4 ? "#e9b3bf" : C.grey}"/>`)
         .join("");
       const cards = [0, 1, 2, 3, 4, 5]
         .map((i) => {
@@ -58,10 +58,10 @@ export const SCENES: Record<string, Scene> = {
           return `<g transform="translate(${16 + (i % 2) * 187} ${210 + Math.floor(i / 2) * 162})"><g class="hc ${tx ? "tx" : "nt"}"><rect width="171" height="148" rx="12" fill="${C.cream}"/><path d="M78 20h14v18l9 11v62a6 6 0 0 1-6 6H75a6 6 0 0 1-6-6V49l9-11z" fill="${tx ? C.ink : C.grey}"/><rect x="14" y="128" width="96" height="8" rx="4" fill="${C.grey}"/>${badge}</g></g>`;
         })
         .join("");
-      const inner = `<rect width="390" height="33" fill="${C.ink}"/><rect x="16" y="12" width="150" height="9" rx="4.5" fill="#5a5750"/>
+      const inner = `<rect width="390" height="33" fill="${C.ink}"/><rect x="16" y="12" width="150" height="9" rx="4.5" fill="#555555"/>
 <rect y="33" width="390" height="158" fill="${C.paper}"/>
 <text x="16" y="74" font-size="25" font-weight="800" fill="${C.ink}" letter-spacing="-.5">HUTTO LIQUOR</text>
-<rect x="16" y="88" width="358" height="42" rx="21" fill="#fff" stroke="#d4cec2" stroke-width="1.5"/><circle cx="37" cy="108" r="7" fill="none" stroke="${C.mute}" stroke-width="2"/><path d="M42 113l5 5" stroke="${C.mute}" stroke-width="2"/>
+<rect x="16" y="88" width="358" height="42" rx="21" fill="#fff" stroke="#d6d6d6" stroke-width="1.5"/><circle cx="37" cy="108" r="7" fill="none" stroke="${C.mute}" stroke-width="2"/><path d="M42 113l5 5" stroke="${C.mute}" stroke-width="2"/>
 <clipPath id="hq"><rect class="hq" x="54" y="92" width="112" height="34"/></clipPath><text x="56" y="115" font-size="17" fill="${C.ink}" clip-path="url(#hq)">Texas-made</text><rect class="caret" x="156" y="98" width="2" height="22" fill="${C.red}"/>
 ${chips}${cards}
 <rect y="785" width="390" height="59" fill="${C.ink}"/><circle class="rip" cx="31" cy="815" r="4" fill="${C.red}" opacity="0"/>
@@ -76,7 +76,7 @@ ${stag(1044, 132, "search", 1)}${stag(1044, 188, "Texas filter", 2)}${stag(1044,
         .fromTo(q(".t1"), { opacity: 0 }, { opacity: 1, duration: 0.3 }, 1.0)
         .fromTo(q(".hq"), { attr: { width: 0 } }, { attr: { width: 112 }, duration: 1, ease: "steps(10)" }, 1.1)
         .fromTo(q(".caret"), { attr: { x: 56 } }, { attr: { x: 156 }, duration: 1, ease: "steps(10)" }, 1.1)
-        .fromTo(q(".chipon"), { fill: "#ffffff", stroke: "#d4cec2" }, { fill: C.red, stroke: C.red, duration: 0.25 }, 2.3)
+        .fromTo(q(".chipon"), { fill: "#ffffff", stroke: "#d6d6d6" }, { fill: C.red, stroke: C.red, duration: 0.25 }, 2.3)
         .fromTo(q(".t2"), { opacity: 0 }, { opacity: 1, duration: 0.3 }, 2.3)
         .to(q(".hc.nt"), { opacity: 0.2, duration: 0.4 }, 2.6)
         .fromTo(q(".badge"), { scale: 0, transformOrigin: "50% 50%" }, { scale: 1, duration: 0.35, stagger: 0.1, ease: "back.out(2)" }, 2.6)
@@ -97,19 +97,19 @@ ${stag(1044, 132, "search", 1)}${stag(1044, 188, "Texas filter", 2)}${stag(1044,
       const cards = [0, 1, 2]
         .map((i) => {
           const x = 240 + i * 340;
-          return `<g class="nb"><rect x="${x}" y="590" width="320" height="180" rx="14" fill="#f6f3ec" stroke="${C.line}" stroke-width="2"/><circle cx="${x + 40}" cy="632" r="16" fill="${C.red}"/><rect x="${x + 24}" y="672" width="220" height="14" rx="7" fill="${C.ink}"/><rect x="${x + 24}" y="700" width="260" height="10" rx="5" fill="${C.grey}"/><rect x="${x + 24}" y="720" width="200" height="10" rx="5" fill="${C.grey}"/></g>`;
+          return `<g class="nb"><rect x="${x}" y="590" width="320" height="180" rx="14" fill="#f5f5f5" stroke="${C.line}" stroke-width="2"/><circle cx="${x + 40}" cy="632" r="16" fill="${C.red}"/><rect x="${x + 24}" y="672" width="220" height="14" rx="7" fill="${C.ink}"/><rect x="${x + 24}" y="700" width="260" height="10" rx="5" fill="${C.grey}"/><rect x="${x + 24}" y="720" width="200" height="10" rx="5" fill="${C.grey}"/></g>`;
         })
         .join("");
       return `<rect x="200" y="90" width="1200" height="720" rx="16" fill="#fff" stroke="${C.line}" stroke-width="2"/>
-<path d="M200 106a16 16 0 0 1 16-16h1168a16 16 0 0 1 16 16v34H200z" fill="#e8e3d8"/>
-<g fill="#cfc8ba"><circle cx="228" cy="115" r="7"/><circle cx="252" cy="115" r="7"/><circle cx="276" cy="115" r="7"/></g><rect x="320" y="103" width="560" height="24" rx="12" fill="#fff"/>
+<path d="M200 106a16 16 0 0 1 16-16h1168a16 16 0 0 1 16 16v34H200z" fill="#e8e8e8"/>
+<g fill="#cccccc"><circle cx="228" cy="115" r="7"/><circle cx="252" cy="115" r="7"/><circle cx="276" cy="115" r="7"/></g><rect x="320" y="103" width="560" height="24" rx="12" fill="#fff"/>
 <rect class="nb" x="240" y="170" width="150" height="28" rx="4" fill="${C.ink}"/>
-${[760, 850, 940, 1030].map((x) => `<rect class="nb" x="${x}" y="178" width="64" height="12" rx="6" fill="#8f8a80"/>`).join("")}
+${[760, 850, 940, 1030].map((x) => `<rect class="nb" x="${x}" y="178" width="64" height="12" rx="6" fill="#8c8c8c"/>`).join("")}
 <g class="nb"><rect x="1120" y="166" width="130" height="38" rx="19" fill="${C.red}"/><text x="1185" y="191" text-anchor="middle" fill="#fff" font-size="17" font-weight="700">Join</text></g>
 <rect class="nb" x="240" y="262" width="520" height="46" rx="6" fill="${C.ink}"/><rect class="nb" x="240" y="320" width="400" height="46" rx="6" fill="${C.ink}"/>
-<g class="nb" fill="#bdb7ab"><rect x="240" y="392" width="470" height="12" rx="6"/><rect x="240" y="416" width="440" height="12" rx="6"/><rect x="240" y="440" width="360" height="12" rx="6"/></g>
+<g class="nb" fill="#bdbdbd"><rect x="240" y="392" width="470" height="12" rx="6"/><rect x="240" y="416" width="440" height="12" rx="6"/><rect x="240" y="440" width="360" height="12" rx="6"/></g>
 <g class="nb"><rect x="240" y="482" width="180" height="50" rx="25" fill="${C.ink}"/><rect x="270" y="502" width="120" height="10" rx="5" fill="${C.cream}"/></g>
-<g class="nb"><rect x="820" y="250" width="420" height="300" rx="16" fill="#e7e1d4"/><path d="M840 530l120-150 80 90 60-60 120 120z" fill="#d3cbbb"/><circle cx="1160" cy="312" r="26" fill="${C.red}"/></g>
+<g class="nb"><rect x="820" y="250" width="420" height="300" rx="16" fill="#e6e6e6"/><path d="M840 530l120-150 80 90 60-60 120 120z" fill="#d0d0d0"/><circle cx="1160" cy="312" r="26" fill="${C.red}"/></g>
 ${cards}
 <rect class="ring" x="752" y="170" width="80" height="28" rx="8" fill="none" stroke="${C.red}" stroke-width="4" opacity="0"/>
 ${stag(1432, 560, "focus order", 1)}
@@ -164,7 +164,7 @@ ${stag(1432, 560, "focus order", 1)}
       const edges = E.map((e) => {
         const p = P[e.p], l = Math.ceil(Math.hypot(p.x - e.n.x, p.y - e.n.y));
         const cls = e.p === Q && mine.has(e.n) ? " qe" : "";
-        return `<line class="ed${cls}" x1="${f(p.x)}" y1="${f(p.y)}" x2="${f(e.n.x)}" y2="${f(e.n.y)}" stroke="#bdb7ab" stroke-width="2" stroke-dasharray="${l}" stroke-dashoffset="0" data-l="${l}"/>`;
+        return `<line class="ed${cls}" x1="${f(p.x)}" y1="${f(p.y)}" x2="${f(e.n.x)}" y2="${f(e.n.y)}" stroke="#bdbdbd" stroke-width="2" stroke-dasharray="${l}" stroke-dashoffset="0" data-l="${l}"/>`;
       }).join("");
       const recs = R.map((n) => `<circle class="rec${mine.has(n) ? " qr" : ""}" cx="${f(n.x)}" cy="${f(n.y)}" r="9" fill="${C.cream}" stroke="${C.ink}" stroke-width="2.5"/>`).join("");
       const paps = P.map((p, i) => `<circle class="pap${i === Q ? " qp" : ""}" cx="${f(p.x)}" cy="${f(p.y)}" r="16" fill="${C.ink}"/>`).join("");
@@ -200,10 +200,10 @@ ${stag(1432, 560, "focus order", 1)}
     svg() {
       const Y = 170, names = ["Screen", "Schedule", "Offer", "Onboard"];
       const vis = [
-        (x: number) => [240, 200, 220, 170].map((w, k) => `<rect x="${x + 24}" y="${Y + 250 + k * 44}" width="${w}" height="18" rx="9" fill="#e6e1d6"/>${k % 2 ? "" : `<rect class="hl" x="${x + 24}" y="${Y + 250 + k * 44}" width="${w}" height="18" rx="9" fill="${C.red}" data-w="${w}"/>`}`).join(""),
-        (x: number) => Array.from({ length: 15 }, (_, k) => `<rect class="${k === 8 ? "slot" : ""}" x="${x + 24 + (k % 5) * 52}" y="${Y + 250 + Math.floor(k / 5) * 48}" width="46" height="40" rx="7" fill="#efebe3"/>`).join(""),
+        (x: number) => [240, 200, 220, 170].map((w, k) => `<rect x="${x + 24}" y="${Y + 250 + k * 44}" width="${w}" height="18" rx="9" fill="#e6e6e6"/>${k % 2 ? "" : `<rect class="hl" x="${x + 24}" y="${Y + 250 + k * 44}" width="${w}" height="18" rx="9" fill="${C.red}" data-w="${w}"/>`}`).join(""),
+        (x: number) => Array.from({ length: 15 }, (_, k) => `<rect class="${k === 8 ? "slot" : ""}" x="${x + 24 + (k % 5) * 52}" y="${Y + 250 + Math.floor(k / 5) * 48}" width="46" height="40" rx="7" fill="#eeeeee"/>`).join(""),
         (x: number) => `<rect x="${x + 60}" y="${Y + 236}" width="190" height="240" rx="8" fill="${C.paper}" stroke="${C.line}" stroke-width="2"/><g fill="${C.grey}"><rect x="${x + 82}" y="${Y + 262}" width="120" height="12" rx="6"/><rect x="${x + 82}" y="${Y + 290}" width="146" height="9" rx="4.5"/><rect x="${x + 82}" y="${Y + 310}" width="130" height="9" rx="4.5"/><rect x="${x + 82}" y="${Y + 330}" width="140" height="9" rx="4.5"/></g><path class="sig" d="M${x + 86} ${Y + 430}c14-30 26-30 22 0s16-28 26-6 14 8 30-10 12 22 30 4" fill="none" stroke="${C.ink}" stroke-width="3" stroke-linecap="round" stroke-dasharray="190" stroke-dashoffset="0"/><rect x="${x + 82}" y="${Y + 444}" width="146" height="2" fill="${C.grey}"/>`,
-        (x: number) => `<text x="${x + 24}" y="${Y + 268}" font-family="${MONO}" font-size="19" fill="${C.mute}">#new-hires</text><g class="bub"><circle cx="${x + 44}" cy="${Y + 330}" r="20" fill="${C.grey}"/><rect x="${x + 76}" y="${Y + 300}" width="210" height="96" rx="16" fill="${C.ink}"/><rect x="${x + 96}" y="${Y + 324}" width="140" height="12" rx="6" fill="${C.cream}"/><rect x="${x + 96}" y="${Y + 348}" width="160" height="10" rx="5" fill="#8f8a80"/><rect x="${x + 96}" y="${Y + 368}" width="110" height="10" rx="5" fill="#8f8a80"/></g>`,
+        (x: number) => `<text x="${x + 24}" y="${Y + 268}" font-family="${MONO}" font-size="19" fill="${C.mute}">#new-hires</text><g class="bub"><circle cx="${x + 44}" cy="${Y + 330}" r="20" fill="${C.grey}"/><rect x="${x + 76}" y="${Y + 300}" width="210" height="96" rx="16" fill="${C.ink}"/><rect x="${x + 96}" y="${Y + 324}" width="140" height="12" rx="6" fill="${C.cream}"/><rect x="${x + 96}" y="${Y + 348}" width="160" height="10" rx="5" fill="#8c8c8c"/><rect x="${x + 96}" y="${Y + 368}" width="110" height="10" rx="5" fill="#8c8c8c"/></g>`,
       ];
       const boxes = names
         .map((n, i) => {
@@ -211,7 +211,7 @@ ${stag(1432, 560, "focus order", 1)}
           return `<text x="${x + 2}" y="${Y - 18}" font-family="${MONO}" font-size="18" fill="${C.mute}">0${i + 1}</text><rect x="${x}" y="${Y}" width="310" height="540" rx="18" fill="#fff" stroke="${C.line}" stroke-width="2"/><text x="${x + 24}" y="${Y + 52}" font-size="32" font-weight="800" fill="${C.ink}" letter-spacing="-1">${n}</text>${vis[i](x)}<g transform="translate(${x + 272} ${Y + 40})"><g class="ck"><circle r="18" fill="${C.red}"/><path d="M-8 0l5 6 10-12" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g></g>`;
         })
         .join("");
-      return `${boxes}<g class="card"><rect x="145" y="${Y + 84}" width="260" height="120" rx="14" fill="${C.ink}"/><circle cx="192" cy="${Y + 144}" r="24" fill="#5a5750"/><rect x="232" y="${Y + 124}" width="140" height="12" rx="6" fill="${C.cream}"/><rect x="232" y="${Y + 148}" width="100" height="10" rx="5" fill="#8f8a80"/><text x="232" y="${Y + 186}" font-family="${MONO}" font-size="15" fill="#8f8a80">resume.pdf</text></g>`;
+      return `${boxes}<g class="card"><rect x="145" y="${Y + 84}" width="260" height="120" rx="14" fill="${C.ink}"/><circle cx="192" cy="${Y + 144}" r="24" fill="#555555"/><rect x="232" y="${Y + 124}" width="140" height="12" rx="6" fill="${C.cream}"/><rect x="232" y="${Y + 148}" width="100" height="10" rx="5" fill="#8c8c8c"/><text x="232" y="${Y + 186}" font-family="${MONO}" font-size="15" fill="#8c8c8c">resume.pdf</text></g>`;
     },
     timeline(q) {
       const t = gsap.timeline({ repeat: -1, repeatDelay: 0.8 });
@@ -219,7 +219,7 @@ ${stag(1432, 560, "focus order", 1)}
       t.fromTo(card, { opacity: 0, x: 0 }, { opacity: 1, duration: 0.4 }, 0.2).fromTo(ck, { scale: 0, transformOrigin: "50% 50%" }, { scale: 0, duration: 0.01 }, 0);
       const stage = [
         (at: number) => t.fromTo(q(".hl"), { attr: { width: 0 } }, { attr: { width: (_: number, el: Element) => data(el, "w") }, duration: 0.4, stagger: 0.2 }, at),
-        (at: number) => t.fromTo(q(".slot"), { fill: "#efebe3" }, { fill: C.red, duration: 0.3 }, at + 0.2),
+        (at: number) => t.fromTo(q(".slot"), { fill: "#eeeeee" }, { fill: C.red, duration: 0.3 }, at + 0.2),
         (at: number) => t.fromTo(q(".sig"), { strokeDashoffset: 190 }, { strokeDashoffset: 0, duration: 0.8, ease: "none" }, at),
         (at: number) => t.fromTo(q(".bub"), { scale: 0, transformOrigin: "0% 100%" }, { scale: 1, duration: 0.4, ease: "back.out(1.8)" }, at),
       ];
@@ -243,13 +243,13 @@ ${stag(1432, 560, "focus order", 1)}
   "meal-planner": {
     alt: "Animation: recipes drop into a week of meal slots on a phone.",
     svg() {
-      const PX = 560, PY = 44, S = 0.96, cols = [C.ink, C.red, "#8f8a80", C.grey];
+      const PX = 560, PY = 44, S = 0.96, cols = [C.ink, C.red, "#8c8c8c", C.grey];
       const days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
       const slot = (d: number, k: number) => [PX + S * (90 + k * 96), PY + S * (154 + d * 92)];
       const rows = days
         .map((n, d) => {
           const y = 140 + d * 92;
-          return `<text x="24" y="${y + 52}" font-size="18" font-weight="700" fill="${C.mute}">${n}</text>` + [0, 1, 2].map((k) => `<rect x="${90 + k * 96}" y="${y + 14}" width="86" height="64" rx="12" fill="none" stroke="#d9d3c7" stroke-width="2" stroke-dasharray="6 6"/>`).join("");
+          return `<text x="24" y="${y + 52}" font-size="18" font-weight="700" fill="${C.mute}">${n}</text>` + [0, 1, 2].map((k) => `<rect x="${90 + k * 96}" y="${y + 14}" width="86" height="64" rx="12" fill="none" stroke="#d8d8d8" stroke-width="2" stroke-dasharray="6 6"/>`).join("");
         })
         .join("");
       const fill = [[1, 0, 0], [2, 1, 2], [3, 2, 1], [4, 0, 3], [4, 2, 0], [5, 1, 1], [6, 2, 2], [6, 0, 3]]

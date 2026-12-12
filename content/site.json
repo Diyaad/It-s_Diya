@@ -1,14 +1,18 @@
 {
   "theme": {
     "hue": 262,
-    "direction": 1
+    "direction": 1,
+    "colors": {
+      "paper": "#ffffff",
+      "ink": "#141414",
+      "accent": "#dc143c"
+    }
   },
   "hero": {
     "name": "Diya Adhikari",
     "tagline": "Designer and developer",
     "headline": "",
     "subheading": "I design interfaces and build them myself. Research data, hiring, a neighborhood store's shelf.",
-    "location": "Austin, Texas · From Nepal · B.S. Computer Science and Business Analytics, 2026",
     "images": [
       {
         "src": "/linkedinpp.jpeg",
@@ -239,12 +243,12 @@
       "type": "hero"
     },
     {
-      "id": "build",
-      "type": "build"
-    },
-    {
       "id": "work",
       "type": "work"
+    },
+    {
+      "id": "build",
+      "type": "build"
     },
     {
       "id": "about",
@@ -279,5 +283,33 @@
         "href": "https://medium.com/@diyaad2060/pov-your-dreams-are-not-your-own-438bbe6bfbd3"
       }
     ]
+  },
+  "process": {
+    "label": "Process",
+    "heading": "How Hutto Liquor's phone layout came together",
+    "steps": [
+      {
+        "n": "33 px",
+        "h": "Open or closed, at a glance.",
+        "p": "A thin strip at the top shows today's hours and the phone number."
+      },
+      {
+        "n": "390 × 158",
+        "h": "A header that stays.",
+        "p": "Logo, search, and a swipeable rail of all 13 categories, pinned while you scroll."
+      },
+      {
+        "n": "32 px",
+        "h": "One headline, two choices.",
+        "p": "Browse the catalog or get directions, with DoorDash and Uber Eats right under them."
+      },
+      {
+        "n": "62 × 58",
+        "h": "Where the thumb already is.",
+        "p": "Call, Map and Catalog sit in a bar fixed to the bottom of the screen."
+      }
+    ],
+    "link": "https://huttoliquor.netlify.app",
+    "linkLabel": "Open the live site"
   }
 }

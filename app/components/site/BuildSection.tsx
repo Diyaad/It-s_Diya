@@ -2,20 +2,14 @@
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
+import type { SiteContent } from "@/app/lib/schema";
 import { reducedMotion } from "@/app/lib/gsap";
 
-// Hutto Liquor's phone layout assembling itself as you scroll, one decision per
-// step. Every region below is in px of a 390 × 844 screen, measured from the
-// live site (huttoliquor.netlify.app).
-
-const STEPS = [
-  { n: "Hutto Liquor · phone layout", h: "Start at phone size.", p: "The layout begins at 390 × 844. Every number below is measured from the live site." },
-  { n: "33 px", h: "Open or closed, at a glance.", p: "A thin strip at the very top shows today's hours and the store's phone number." },
-  { n: "390 × 158", h: "A header that stays.", p: "Logo, a 358 px search field, and a rail of all 13 categories that you swipe sideways. It stays pinned while you scroll. Each category chip is 44 px tall, an easy tap." },
-  { n: "32 px", h: "One headline, two choices.", p: "A 32 px bold headline, then Browse the catalog or Get directions. DoorDash and Uber Eats sit right under them." },
-  { n: "62 × 58", h: "Where the thumb already is.", p: "Call, Map and Catalog live in a bar fixed to the bottom of the screen. Each button is 62 × 58." },
-  { n: "Live", h: "Then the real thing.", p: "All of it, working, on huttoliquor.netlify.app." },
-];
+// Process: Hutto Liquor's phone layout, one decision per step, as a short
+// vertical timeline beside the phone. It plays on its own while in view;
+// hovering or tapping a step jumps to it. The whole section fits one screen.
+// Regions are px of a 390 × 844 screen, measured from huttoliquor.netlify.app.
+// Step copy comes from content/site.json (Process panel in /admin).
 
 // [step, x, y, w, h, darker]
 const BLOCKS: [number, number, number, number, number, boolean][] = [
@@ -30,50 +24,85 @@ const TAGS: [number, string, number, number, boolean][] = [
   [1, "390 × 33", 398, 4, false], [2, "358 × 42", 398, 96, true], [2, "chip 44 tall", 398, 152, false],
   [3, "32 px bold", 398, 250, false], [3, "174 × 42", 398, 440, false], [4, "62 × 58", 398, 800, true],
 ];
+const LIVE = 5;
+const DWELL = 2600;
 const px = (v: number) => `calc(var(--s) * ${v}px)`;
 
-export default function BuildSection() {
-  const steps = useRef<HTMLDivElement>(null);
-  // Server render and no-JS show the finished state; scrolling takes over once mounted.
-  const [step, setStep] = useState(5);
-  const [live, setLive] = useState(false);
+export default function BuildSection({ process }: { process: NonNullable<SiteContent["process"]> }) {
+  const root = useRef<HTMLElement>(null);
+  const steps = process.steps.slice(0, 4);
+  // Server render and no-JS show the finished screen.
+  const [step, setStep] = useState(LIVE);
+  const [playing, setPlaying] = useState(false);
+  const [held, setHeld] = useState(false);
 
+  // Play only while the section is on screen.
   useEffect(() => {
-    if (reducedMotion() || !("IntersectionObserver" in window) || !steps.current) return;
+    const el = root.current;
+    if (!el || reducedMotion() || !("IntersectionObserver" in window)) return;
+    let first = true;
     const io = new IntersectionObserver(
-      (entries) => entries.forEach((e) => e.isIntersecting && setStep(Number((e.target as HTMLElement).dataset.i))),
-      { rootMargin: "-45% 0px -45% 0px" },
+      ([e]) => {
+        setPlaying(e.isIntersecting);
+        // The first time it scrolls into view, start from the empty phone.
+        if (e.isIntersecting && first) {
+          first = false;
+          setStep(1);
+        }
+      },
+      { threshold: 0.35 },
     );
-    const root = steps.current;
-    // Start from the empty phone; the observer then reports the step in view.
-    const id = requestAnimationFrame(() => {
-      setLive(true);
-      setStep(0);
-      root.querySelectorAll<HTMLElement>(".step").forEach((s) => io.observe(s));
-    });
-    return () => {
-      cancelAnimationFrame(id);
-      io.disconnect();
-    };
+    io.observe(el);
+    return () => io.disconnect();
   }, []);
 
+  useEffect(() => {
+    if (!playing || held) return;
+    const id = setTimeout(() => setStep((s) => (s >= LIVE ? 1 : s + 1)), step >= LIVE ? DWELL * 1.6 : DWELL);
+    return () => clearTimeout(id);
+  }, [playing, held, step]);
+
+  const pick = (i: number) => {
+    setHeld(true);
+    setStep(i);
+  };
+
   return (
-    <section className="build band">
+    <section className="build band" ref={root}>
       <div className="wrap">
-        <div className={`steps${live ? " live" : ""}`} ref={steps}>
-          {STEPS.map((s, i) => (
-            <div key={i} className={`step${step === i ? " on" : ""}`} data-i={i}>
-              <span className="n">{s.n}</span>
-              <h3>{s.h}</h3>
-              <p>{s.p}</p>
-              {i === 5 && (
-                <a className="btn" href="https://huttoliquor.netlify.app" target="_blank" rel="noopener noreferrer">
-                  Open the live site ↗
-                </a>
-              )}
-            </div>
-          ))}
+        <div className="bhead">
+          <p className="label">{process.label}</p>
+          <h2>
+            {process.heading}
+            <span className="red">.</span>
+          </h2>
         </div>
+        <ol className="tl" onPointerLeave={() => setHeld(false)} style={{ "--dwell": `${DWELL}ms` } as React.CSSProperties}>
+          {steps.map((s, i) => {
+            const n = i + 1;
+            const state = step === n ? "on" : step > n ? "done" : "";
+            return (
+              <li key={i} className={state}>
+                <button type="button" onPointerEnter={() => pick(n)} onFocus={() => pick(n)} onClick={() => pick(n)} aria-pressed={step === n}>
+                  <span className="dot" aria-hidden="true" />
+                  <span className="n">{s.n}</span>
+                  <span className="h">{s.h}</span>
+                  <span className="p">
+                    <span>{s.p}</span>
+                  </span>
+                  {step === n && playing && !held && <i className="bar" aria-hidden="true" />}
+                </button>
+              </li>
+            );
+          })}
+          {process.link && (
+            <li className={step === LIVE ? "on" : ""}>
+              <a className="btn" href={process.link} target="_blank" rel="noopener noreferrer" onPointerEnter={() => pick(LIVE)} onFocus={() => pick(LIVE)}>
+                {process.linkLabel || "Open the live site"} ↗
+              </a>
+            </li>
+          )}
+        </ol>
         <div className="stage">
           <div className="phone" data-s={step} role="img" aria-label="Hutto Liquor's phone layout with measured regions">
             <div className="screen">
@@ -87,7 +116,7 @@ export default function BuildSection() {
                 {label}
               </span>
             ))}
-            <span className="tag frame-tag ph-tag t0 keep">390 × 844</span>
+            <span className="tag frame-tag">390 × 844</span>
           </div>
         </div>
       </div>

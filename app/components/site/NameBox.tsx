@@ -1,34 +1,34 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { gsap, reducedMotion } from "@/app/lib/gsap";
 
 // The name sits in a selection box, like a layer in a design tool, and it really
-// resizes. Drag any corner: sideways changes the letters' width, up and down
-// changes their weight (Archivo is a variable font with both axes). The tag
-// under the box measures it live. Keyboard: focus the bottom-right handle and
-// use the arrow keys; Escape resets. Double-clicking the box also resets.
+// resizes. Drag a corner to change width and height together, the right edge
+// for width only, the bottom edge for height only. Height is the type size;
+// width is Archivo's variable width axis, solved so the box edge stays under
+// the pointer. Keyboard: focus the bottom-right handle and use the arrow keys.
 //
-// Smoothness: the pointer only moves a target. Every frame the shown value
-// eases toward that target, with fractional axis values, so the letters glide
-// instead of stepping. If the name would outgrow its column, the width is
-// eased back rather than the drag being refused.
+// No easing: every pointer move is applied on the next frame and measured
+// straight back, so the box follows the hand with no trailing lag.
 
-type Axes = { wdth: number; wght: number };
-const LIMITS = { wdth: [62, 125], wght: [300, 900] } as const;
-const clamp = (v: number, [lo, hi]: readonly [number, number]) => Math.min(hi, Math.max(lo, v));
-const fvs = (a: Axes) => `"wdth" ${a.wdth.toFixed(1)}, "wght" ${a.wght.toFixed(1)}`;
-const near = (a: Axes, b: Axes, e = 0.6) => Math.abs(a.wdth - b.wdth) < e && Math.abs(a.wght - b.wght) < e * 4;
-// Which way is "wider" (x) and "heavier" (y) for each corner.
-const CORNERS = [
-  { cls: "hd1", x: -1, y: -1 },
-  { cls: "hd2", x: 1, y: -1 },
-  { cls: "hd3", x: -1, y: 1 },
-  { cls: "hd4", x: 1, y: 1 },
+const WDTH = [62, 125] as const;
+const MIN_FS = 28;
+const MAX_FS = 420;
+const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
+
+// [class, x direction, y direction]: which way a drag grows the box.
+const HANDLES: [string, number, number][] = [
+  ["hd1", -1, -1],
+  ["hd2", 1, -1],
+  ["hd3", -1, 1],
+  ["hd4", 1, 1],
+  ["hdr", 1, 0],
+  ["hdb", 0, 1],
 ];
 
-// What the stylesheet sets for this screen size.
-function cssAxes(el: HTMLElement): Axes {
+// The axes the stylesheet sets for this screen size.
+function cssAxes(el: HTMLElement) {
   const v = getComputedStyle(el).fontVariationSettings;
   const w = v.match(/"wdth"\s*([\d.]+)/), g = v.match(/"wght"\s*([\d.]+)/);
   return { wdth: w ? +w[1] : 100, wght: g ? +g[1] : 800 };
@@ -37,168 +37,145 @@ function cssAxes(el: HTMLElement): Axes {
 export default function NameBox({ name }: { name: string }) {
   const box = useRef<HTMLDivElement>(null);
   const text = useRef<HTMLHeadingElement>(null);
-  const base = useRef<Axes>({ wdth: 112, wght: 860 });
-  const cur = useRef<Axes>({ wdth: 112, wght: 860 });
-  const target = useRef<Axes>({ wdth: 112, wght: 860 });
-  const maxW = useRef<number>(LIMITS.wdth[1]);
-  const following = useRef(false);
-  const resetting = useRef(false);
+  const sizeTag = useRef<HTMLSpanElement>(null);
+  const axesTag = useRef<HTMLSpanElement>(null);
   const intro = useRef<gsap.core.Tween | null>(null);
-  const drag = useRef<{ x: number; y: number; from: Axes; dx: number; dy: number } | null>(null);
-  const [size, setSize] = useState("");
-  const [axes, setAxes] = useState<Axes | null>(null);
-  const [moved, setMoved] = useState(false);
-  const [active, setActive] = useState<string | null>(null);
+  // Current shape: font size in px and width axis. null = what the CSS says.
+  const shape = useRef<{ fs: number; wdth: number; wght: number } | null>(null);
+  const drag = useRef<{ x: number; y: number; w: number; h: number; fs: number; sx: number; sy: number; px: number; py: number; el: HTMLElement } | null>(null);
+  const frame = useRef(0);
   const words = name.trim().split(/\s+/);
 
-  // Paint the current axes; if the box spills out of its column, ease the width back.
-  const paint = () => {
-    const el = text.current, b = box.current;
-    if (!el || !b?.parentElement) return;
-    el.style.fontVariationSettings = fvs(cur.current);
-    if (b.offsetWidth > b.parentElement.clientWidth) {
-      maxW.current = Math.max(LIMITS.wdth[0], cur.current.wdth - 0.8);
-      cur.current.wdth = maxW.current;
-      target.current.wdth = Math.min(target.current.wdth, maxW.current);
-      el.style.fontVariationSettings = fvs(cur.current);
+  const read = () => {
+    const el = text.current!;
+    if (!shape.current) {
+      const a = cssAxes(el);
+      shape.current = { fs: parseFloat(getComputedStyle(el).fontSize), wdth: a.wdth, wght: a.wght };
     }
+    return shape.current;
   };
 
-  const aim = (next: Axes) => {
-    target.current = { wdth: clamp(Math.min(next.wdth, maxW.current), LIMITS.wdth), wght: clamp(next.wght, LIMITS.wght) };
-    intro.current?.kill();
-    intro.current = null;
-    following.current = true;
-    resetting.current = false;
-    if (reducedMotion()) {
-      cur.current = { ...target.current };
-      paint();
-      setAxes({ ...cur.current });
-      setMoved(!near(cur.current, base.current, 1));
-    }
+  const paint = (s: { fs: number; wdth: number; wght: number }) => {
+    const el = text.current!;
+    el.style.fontSize = `${s.fs}px`;
+    el.style.fontVariationSettings = `"wdth" ${s.wdth.toFixed(2)}, "wght" ${s.wght}`;
   };
 
-  const reset = () => {
-    const el = text.current;
-    if (!el) return;
-    el.style.removeProperty("font-variation-settings");
-    base.current = cssAxes(el);
-    maxW.current = LIMITS.wdth[1];
-    el.style.fontVariationSettings = fvs(cur.current);
-    aim(base.current);
-    resetting.current = true;
-    if (reducedMotion()) {
-      el.style.removeProperty("font-variation-settings");
-      setAxes(null);
-      setMoved(false);
+  const label = () => {
+    const b = box.current, s = shape.current;
+    if (sizeTag.current && b) sizeTag.current.textContent = `${Math.round(b.offsetWidth)} × ${Math.round(b.offsetHeight)}`;
+    if (axesTag.current && s) axesTag.current.textContent = `${Math.round(s.fs)} px · wdth ${Math.round(s.wdth)}`;
+  };
+
+  // Fit the name to a target box: height sets the size, then the width axis is
+  // solved (two measured steps) to meet the target width. Never wider than the column.
+  const fit = (W: number, H: number, from: { h: number; fs: number }) => {
+    const b = box.current!, room = b.parentElement!.clientWidth;
+    const s = read();
+    s.fs = clamp((from.fs * H) / from.h, MIN_FS, MAX_FS);
+    W = Math.min(W, room);
+    paint(s);
+    for (let i = 0; i < 2; i++) {
+      const w = b.offsetWidth;
+      if (Math.abs(w - W) < 0.5) break;
+      s.wdth = clamp(s.wdth * (W / w), WDTH[0], WDTH[1]);
+      paint(s);
     }
+    // Even the narrowest letters overflow: shrink the type to fit.
+    const w = b.offsetWidth;
+    if (w > room) {
+      s.fs = Math.max(MIN_FS, s.fs * (room / w));
+      paint(s);
+    }
+    label();
   };
 
   useEffect(() => {
     const el = text.current, b = box.current;
     if (!el || !b?.parentElement) return;
-    base.current = cssAxes(el);
-    cur.current = { ...base.current };
-    target.current = { ...base.current };
-
-    const ro = new ResizeObserver(() => setSize(`${Math.round(b.offsetWidth)} × ${Math.round(b.offsetHeight)}`));
-    ro.observe(b);
-    // A wider window gives the name room again.
-    const room = new ResizeObserver(() => {
-      maxW.current = LIMITS.wdth[1];
+    label();
+    const ro = new ResizeObserver(() => {
+      // A narrower window: keep a resized name inside its column.
+      if (shape.current && b.offsetWidth > b.parentElement!.clientWidth) {
+        fit(b.offsetWidth, b.offsetHeight, { h: b.offsetHeight, fs: shape.current.fs });
+      }
+      label();
     });
-    room.observe(b.parentElement);
-
-    // Every frame, ease the shown axes toward the target.
-    const tick = () => {
-      if (!following.current) return;
-      const c = cur.current, t = target.current;
-      const k = 1 - Math.pow(1 - 0.2, gsap.ticker.deltaRatio());
-      c.wdth += (t.wdth - c.wdth) * k;
-      c.wght += (t.wght - c.wght) * k;
-      const settled = near(c, t, 0.05);
-      if (settled) {
-        c.wdth = t.wdth;
-        c.wght = t.wght;
-        following.current = false;
-      }
-      paint();
-      setAxes({ ...c });
-      setMoved(!near(c, base.current, 1));
-      if (settled && resetting.current) {
-        resetting.current = false;
-        el.style.removeProperty("font-variation-settings");
-        setAxes(null);
-        setMoved(false);
-      }
-    };
-    gsap.ticker.add(tick);
+    ro.observe(b);
+    ro.observe(b.parentElement);
 
     // The name sets itself: thin and narrow to its full width and weight.
     if (!reducedMotion()) {
+      const base = cssAxes(el);
       const o = { wdth: 62, wght: 300 };
-      el.style.fontVariationSettings = fvs(o);
+      const set = () => (el.style.fontVariationSettings = `"wdth" ${o.wdth}, "wght" ${o.wght}`);
+      set();
       intro.current = gsap.to(o, {
-        ...base.current,
+        ...base,
         duration: 1.8,
         delay: 0.2,
         ease: "power3.inOut",
-        onUpdate: () => {
-          el.style.fontVariationSettings = fvs(o);
-        },
+        onUpdate: set,
         onComplete: () => {
           el.style.removeProperty("font-variation-settings");
           intro.current = null;
           // A small nudge so the handles read as something to grab.
-          gsap.fromTo(b.querySelectorAll(".hd"), { scale: 1 }, { scale: 1.6, duration: 0.25, yoyo: true, repeat: 3, stagger: 0.06, clearProps: "transform" });
+          gsap.fromTo(b.querySelectorAll(".hd"), { scale: 1 }, { scale: 1.6, duration: 0.25, yoyo: true, repeat: 3, stagger: 0.05, clearProps: "transform" });
         },
       });
     }
     return () => {
       ro.disconnect();
-      room.disconnect();
-      gsap.ticker.remove(tick);
       intro.current?.kill();
+      cancelAnimationFrame(frame.current);
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- set up once; everything else lives in refs
   }, []);
 
-  const onPointerDown = (e: React.PointerEvent<HTMLButtonElement>, dx: number, dy: number, cls: string) => {
+  const onPointerDown = (e: React.PointerEvent<HTMLButtonElement>, sx: number, sy: number) => {
     e.preventDefault();
     e.currentTarget.setPointerCapture(e.pointerId);
-    if (intro.current) {
-      intro.current.progress(1);
-    }
-    drag.current = { x: e.clientX, y: e.clientY, from: { ...target.current }, dx, dy };
-    setActive(cls);
+    intro.current?.progress(1);
+    const b = box.current!;
+    const s = read();
+    drag.current = { x: e.clientX, y: e.clientY, w: b.offsetWidth, h: b.offsetHeight, fs: s.fs, sx, sy, px: e.clientX, py: e.clientY, el: e.currentTarget };
+    e.currentTarget.classList.add("on");
+    b.classList.add("live");
   };
   const onPointerMove = (e: React.PointerEvent<HTMLButtonElement>) => {
     const d = drag.current;
     if (!d) return;
-    aim({ wdth: d.from.wdth + (e.clientX - d.x) * d.dx * 0.14, wght: d.from.wght + (e.clientY - d.y) * d.dy * 2.4 });
+    d.px = e.clientX;
+    d.py = e.clientY;
+    if (frame.current) return;
+    frame.current = requestAnimationFrame(() => {
+      frame.current = 0;
+      const d = drag.current;
+      if (!d) return;
+      const W = d.sx ? d.w + (d.px - d.x) * d.sx : d.w;
+      const H = d.sy ? d.h + (d.py - d.y) * d.sy : d.h;
+      fit(Math.max(40, W), Math.max(24, H), d);
+    });
   };
   const onPointerUp = () => {
+    drag.current?.el.classList.remove("on");
+    box.current?.classList.remove("live");
     drag.current = null;
-    setActive(null);
   };
   const onKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>) => {
-    const step = e.shiftKey ? 5 : 1;
-    const a = target.current;
-    const moves: Record<string, Axes> = {
-      ArrowRight: { wdth: a.wdth + 2 * step, wght: a.wght },
-      ArrowLeft: { wdth: a.wdth - 2 * step, wght: a.wght },
-      ArrowUp: { wdth: a.wdth, wght: a.wght + 20 * step },
-      ArrowDown: { wdth: a.wdth, wght: a.wght - 20 * step },
-    };
-    if (moves[e.key]) {
-      e.preventDefault();
-      aim(moves[e.key]);
-    } else if (e.key === "Escape") {
-      reset();
-    }
+    const step = e.shiftKey ? 40 : 8;
+    const b = box.current!;
+    const moves: Record<string, [number, number]> = { ArrowRight: [step, 0], ArrowLeft: [-step, 0], ArrowDown: [0, step], ArrowUp: [0, -step] };
+    const m = moves[e.key];
+    if (!m) return;
+    e.preventDefault();
+    intro.current?.progress(1);
+    const s = read();
+    fit(b.offsetWidth + m[0], b.offsetHeight + m[1], { h: b.offsetHeight, fs: s.fs });
   };
 
   return (
-    <div className="sel" ref={box} onDoubleClick={reset}>
+    <div className="sel" ref={box}>
       <h1 className="name" ref={text}>
         {words.map((w, i) => (
           <span key={i}>
@@ -207,18 +184,18 @@ export default function NameBox({ name }: { name: string }) {
           </span>
         ))}
       </h1>
-      {CORNERS.map((c) => {
-        const main = c.cls === "hd4";
+      {HANDLES.map(([cls, sx, sy]) => {
+        const main = cls === "hd4";
         return (
           <button
-            key={c.cls}
+            key={cls}
             type="button"
-            className={`hd ${c.cls}${active === c.cls ? " on" : ""}`}
+            className={`hd ${cls}`}
             tabIndex={main ? 0 : -1}
             aria-hidden={main ? undefined : true}
-            aria-label={main ? "Adjust the name. Left and right arrows change width, up and down change weight, Escape resets." : undefined}
-            title="Drag to adjust"
-            onPointerDown={(e) => onPointerDown(e, c.x, c.y, c.cls)}
+            aria-label={main ? "Resize the name. Left and right arrows change width, up and down change height." : undefined}
+            title="Drag to resize"
+            onPointerDown={(e) => onPointerDown(e, sx, sy)}
             onPointerMove={onPointerMove}
             onPointerUp={onPointerUp}
             onPointerCancel={onPointerUp}
@@ -226,16 +203,9 @@ export default function NameBox({ name }: { name: string }) {
           />
         );
       })}
-      <span className={`tag axes${axes && (moved || active) ? " on" : ""}`}>
-        {axes ? `wdth ${Math.round(axes.wdth)} · wght ${Math.round(axes.wght)}` : ""}
-        {moved && (
-          <button type="button" onClick={reset}>
-            Reset
-          </button>
-        )}
-      </span>
-      <span className="tag size" aria-hidden="true">
-        {size || " "}
+      <span className="tag axes" ref={axesTag} aria-hidden="true" />
+      <span className="tag size" ref={sizeTag} aria-hidden="true">
+        {" "}
       </span>
     </div>
   );

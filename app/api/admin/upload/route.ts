@@ -1,27 +1,28 @@
-import { access, mkdir, readdir, writeFile } from "node:fs/promises";
-import path from "node:path";
-import { adminEnabled, PUBLIC_DIR, UPLOAD_DIR } from "@/app/lib/admin";
+import { github, guard } from "@/app/lib/admin";
+import { listImages, saveUpload } from "@/app/lib/store";
 
 export const dynamic = "force-dynamic";
 
 const ALLOWED = /\.(jpe?g|png|webp|gif|avif|pdf)$/i;
-const MAX_BYTES = 15 * 1024 * 1024;
+// Vercel caps a request body at about 4.5 MB, so deployed uploads stay under that.
+const MAX_BYTES = github ? 4 * 1024 * 1024 : 15 * 1024 * 1024;
 
-const IMAGE = /\.(jpe?g|png|webp|gif|avif)$/i;
-
-// The image library: every image already in /public, newest uploads first.
-export async function GET() {
-  if (!adminEnabled) return new Response("Not found", { status: 404 });
-  const entries = await readdir(PUBLIC_DIR, { recursive: true, withFileTypes: true });
-  const images = entries
-    .filter((e) => e.isFile() && IMAGE.test(e.name))
-    .map((e) => "/" + path.relative(PUBLIC_DIR, path.join(e.parentPath, e.name)).split(path.sep).join("/"))
-    .sort((a, b) => Number(b.startsWith("/uploads/")) - Number(a.startsWith("/uploads/")) || a.localeCompare(b));
-  return Response.json({ images });
+export async function GET(req: Request) {
+  const denied = await guard(req);
+  if (denied) return denied;
+  try {
+    return Response.json({ images: await listImages() });
+  } catch (e) {
+    return Response.json({ error: e instanceof Error ? e.message : "Couldn't list images." }, { status: 502 });
+  }
 }
 
 export async function POST(req: Request) {
-  if (!adminEnabled) return new Response("Not found", { status: 404 });
+  const denied = await guard(req);
+  if (denied) return denied;
+  if (process.env.NODE_ENV === "production" && !github) {
+    return Response.json({ error: "Uploading needs GITHUB_TOKEN and GITHUB_REPO set on the server." }, { status: 503 });
+  }
 
   const form = await req.formData();
   const file = form.get("file");
@@ -29,30 +30,13 @@ export async function POST(req: Request) {
   if (!ALLOWED.test(file.name)) {
     return Response.json({ error: "Use a JPG, PNG, WebP, GIF, AVIF or PDF." }, { status: 415 });
   }
-  if (file.size > MAX_BYTES) return Response.json({ error: "File is over 15 MB." }, { status: 413 });
-
-  // Lowercase, hyphenated names — spaces in /public paths are awkward in URLs.
-  const ext = path.extname(file.name).toLowerCase();
-  const base =
-    path
-      .basename(file.name, path.extname(file.name))
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/^-+|-+$/g, "") || "upload";
-
-  await mkdir(UPLOAD_DIR, { recursive: true });
-
-  // Never overwrite an existing upload — another section may still use it.
-  let name = base + ext;
-  for (let n = 2; ; n++) {
-    try {
-      await access(path.join(UPLOAD_DIR, name));
-      name = `${base}-${n}${ext}`;
-    } catch {
-      break;
-    }
+  if (file.size > MAX_BYTES) {
+    return Response.json({ error: `File is over ${MAX_BYTES / 1024 / 1024} MB. Shrink it first.` }, { status: 413 });
   }
 
-  await writeFile(path.join(UPLOAD_DIR, name), Buffer.from(await file.arrayBuffer()));
-  return Response.json({ path: `/uploads/${name}` });
+  try {
+    return Response.json({ path: await saveUpload(file), deploying: !!github });
+  } catch (e) {
+    return Response.json({ error: e instanceof Error ? e.message : "Upload failed." }, { status: 502 });
+  }
 }

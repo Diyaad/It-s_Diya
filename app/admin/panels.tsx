@@ -6,26 +6,29 @@ import {
   SECTION_NAMES,
   sectionLabel,
   type BuiltInType,
-  type HeroImage,
+  DEFAULT_COLORS,
+  type Post,
+  type ThemeColors,
   type Photo,
   type Project,
   type Section,
   type SiteContent,
   WALL_SIZE,
 } from "@/app/lib/schema";
-import { complement, sectionHues, swatch, THEME_PRESETS, hueAt } from "@/app/lib/theme";
-import ColorWheel from "./ColorWheel";
+import { sectionHues, swatch, hueAt } from "@/app/lib/theme";
 import { BTN, DragHandle, Field, Grid, IconBtn, ImageField, LABEL, ListEditor, pad, Segmented, slugify, upload } from "./ui";
 
 // ─── Panel registry ──────────────────────────────────────────────────────────
 
 export const PANELS = [
   { id: "layout", name: "Layout", hint: "Drag to reorder, toggle visibility, and add new sections" },
-  { id: "theme", name: "Color", hint: "Pick the one accent color used across the page" },
+  { id: "theme", name: "Design", hint: "The page's three colors. Every grey and line is mixed from them" },
   { id: "hero", name: "Hero", hint: "The first thing visitors see" },
+  { id: "process", name: "Process", hint: "The short timeline beside the phone layout" },
   { id: "about", name: "About", hint: "Your story and portrait" },
   { id: "projects", name: "Projects", hint: "The Work list. Each shown project gets its own page" },
   { id: "photography", name: "Photo wall", hint: "Photos visitors can move around and draw on" },
+  { id: "writing", name: "Writing", hint: "Your monthly posts, newest first" },
   { id: "connect", name: "Connect", hint: "Email, links and footer" },
 ] as const;
 
@@ -33,11 +36,10 @@ export type PanelId = (typeof PANELS)[number]["id"];
 
 export const BUILT_IN_PANEL: Record<BuiltInType, PanelId> = {
   hero: "hero",
-  // The Hutto Liquor walkthrough and the writing list are edited in content/site.json for now.
-  build: "layout",
+  build: "process",
   work: "projects",
   about: "about",
-  writing: "layout",
+  writing: "writing",
   photography: "photography",
   connect: "connect",
 };
@@ -474,58 +476,96 @@ function CustomSectionEditor({
 
 // ─── Color ───────────────────────────────────────────────────────────────────
 
+const COLOR_PRESETS: { name: string; colors: ThemeColors }[] = [
+  { name: "White + crimson", colors: DEFAULT_COLORS },
+  { name: "Paper grey", colors: { paper: "#f4f4f4", ink: "#111111", accent: "#dc143c" } },
+  { name: "Cobalt", colors: { paper: "#ffffff", ink: "#0f1222", accent: "#2f5bd3" } },
+  { name: "Forest", colors: { paper: "#ffffff", ink: "#121a16", accent: "#1f8a5b" } },
+  { name: "Ink on white", colors: { paper: "#ffffff", ink: "#000000", accent: "#000000" } },
+];
+
+const COLOR_FIELDS: { key: keyof ThemeColors; label: string; hint: string }[] = [
+  { key: "paper", label: "Background", hint: "The light sections" },
+  { key: "ink", label: "Text", hint: "Type, and the dark sections" },
+  { key: "accent", label: "Accent", hint: "Tags, handles, highlights" },
+];
+
+const HEX = /^#[0-9a-f]{6}$/i;
+
 export function ThemePanel({ data, update }: PanelProps) {
-  const { hue } = data.theme;
-  const setHue = (h: number) => update((d) => (d.theme.hue = Math.round(h)));
+  const colors = { ...DEFAULT_COLORS, ...data.theme.colors };
+  const set = (key: keyof ThemeColors, v: string) =>
+    update((d) => {
+      d.theme.colors = { ...DEFAULT_COLORS, ...d.theme.colors, [key]: v };
+    });
 
   return (
-    <div className="space-y-14">
-      <div className="flex flex-col md:flex-row gap-10 md:gap-14 items-center md:items-start">
-        <ColorWheel hue={hue} stops={[{ name: "Accent", hue }]} onChange={setHue} />
-        <div className="flex-1 w-full space-y-8">
-          <div>
-            <span className={`${LABEL} block mb-3`}>Accent hue</span>
-            <input
-              type="range"
-              min={0}
-              max={359}
-              value={hue}
-              onChange={(e) => setHue(Number(e.target.value))}
-              className="w-full h-3 appearance-none rounded-full cursor-pointer [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-5 [&::-webkit-slider-thumb]:h-5 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-white [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-text-primary [&::-webkit-slider-thumb]:shadow"
-              style={{ background: `linear-gradient(90deg, ${Array.from({ length: 13 }, (_, i) => swatch.mid(i * 30)).join(", ")})` }}
-            />
-            <p className="text-caption text-text-muted mt-2">
-              Drag the wheel or use ← → (hold Shift for 10°). One accent is used across the whole page; its complement
-              ({Math.round(complement(hue))}°) shows up in small details.
+    <div className="space-y-12">
+      <div className="grid sm:grid-cols-3 gap-6">
+        {COLOR_FIELDS.map((f) => (
+          <div key={f.key}>
+            <span className={`${LABEL} block mb-3`}>{f.label}</span>
+            <label className="flex items-center gap-3 border border-border p-2 focus-within:border-text-primary transition-colors">
+              <input
+                type="color"
+                value={HEX.test(colors[f.key]) ? colors[f.key] : "#000000"}
+                onChange={(e) => set(f.key, e.target.value)}
+                className="w-10 h-10 cursor-pointer bg-transparent border-0 p-0"
+                aria-label={`${f.label} color`}
+              />
+              <input
+                className="flex-1 min-w-0 bg-transparent font-mono text-body outline-none uppercase"
+                value={colors[f.key]}
+                spellCheck={false}
+                onChange={(e) => set(f.key, e.target.value.trim())}
+              />
+            </label>
+            <span className="block text-caption text-text-muted mt-1.5">{f.hint}</span>
+          </div>
+        ))}
+      </div>
+
+      <div>
+        <span className={`${LABEL} block mb-3`}>Presets</span>
+        <div className="flex flex-wrap gap-2">
+          {COLOR_PRESETS.map((p) => (
+            <button
+              key={p.name}
+              type="button"
+              onClick={() => update((d) => (d.theme.colors = { ...p.colors }))}
+              className="flex items-center gap-2 border border-border px-3 py-2 text-caption hover:border-text-primary transition-colors"
+            >
+              <span className="flex" aria-hidden="true">
+                <span className="w-4 h-4 rounded-full border border-border" style={{ background: p.colors.paper }} />
+                <span className="w-4 h-4 rounded-full -ml-1.5" style={{ background: p.colors.ink }} />
+                <span className="w-4 h-4 rounded-full -ml-1.5" style={{ background: p.colors.accent }} />
+              </span>
+              {p.name}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div>
+        <span className={`${LABEL} block mb-3`}>How it reads</span>
+        <div className="grid grid-cols-2 border border-border overflow-hidden" aria-hidden="true">
+          <div className="p-6" style={{ background: colors.paper, color: colors.ink }}>
+            <p className="text-[28px] font-extrabold leading-none tracking-tight">
+              Work<span style={{ color: colors.accent }}>.</span>
             </p>
-          </div>
-
-          <div>
-            <span className={`${LABEL} block mb-3`}>Presets</span>
-            <div className="flex flex-wrap gap-2">
-              {THEME_PRESETS.map((p) => (
-                <button
-                  key={p.name}
-                  type="button"
-                  onClick={() => update((d) => (d.theme.hue = p.hue))}
-                  className="flex items-center gap-2 border border-border px-3 py-2 text-caption hover:border-text-primary transition-colors"
-                >
-                  <span className="w-4 h-4 rounded-full" style={{ background: swatch.ink(p.hue) }} />
-                  {p.name}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div style={{ "--h": hue } as React.CSSProperties}>
-            <span className={`${LABEL} block mb-3`}>How it reads</span>
-            <span className="flex gap-1" aria-hidden="true">
-              <span className="w-8 h-8 bg-accent" />
-              <span className="w-8 h-8 bg-accent-mid" />
-              <span className="w-8 h-8 bg-accent-soft border border-border" />
-              <span className="w-8 h-8 bg-complement ml-2" />
+            <p className="text-caption mt-3 opacity-70">Light section</p>
+            <span className="inline-block mt-4 px-1.5 py-1 rounded text-[12px] font-mono text-white" style={{ background: colors.accent }}>
+              390 × 844
             </span>
-            <p className="text-caption text-text-muted mt-2">Accent · mid · tint · complement, on a plain white or dark page.</p>
+          </div>
+          <div className="p-6" style={{ background: colors.ink, color: colors.paper }}>
+            <p className="text-[28px] font-extrabold leading-none tracking-tight">
+              Hello<span style={{ color: colors.accent }}>.</span>
+            </p>
+            <p className="text-caption mt-3 opacity-70">Dark section</p>
+            <span className="inline-block mt-4 px-4 py-2 rounded-full text-[13px] font-bold text-white" style={{ background: colors.accent }}>
+              Button
+            </span>
           </div>
         </div>
       </div>
@@ -535,45 +575,102 @@ export function ThemePanel({ data, update }: PanelProps) {
 
 // ─── Hero / About ────────────────────────────────────────────────────────────
 
-export function HeroPanel({ data, update, onError }: UploadProps) {
+export function HeroPanel({ data, update }: PanelProps) {
   const h = data.hero;
+  return (
+    <div className="space-y-6">
+      <Grid>
+        <Field label="Name" value={h.name} onChange={(v) => update((d) => (d.hero.name = v))} />
+        <Field label="Tagline" value={h.tagline} onChange={(v) => update((d) => (d.hero.tagline = v))} />
+      </Grid>
+      <Field label="Subheading" multiline rows={3} value={h.subheading} onChange={(v) => update((d) => (d.hero.subheading = v))} />
+    </div>
+  );
+}
+
+// ─── Process / Writing ───────────────────────────────────────────────────────
+
+const EMPTY_PROCESS: NonNullable<SiteContent["process"]> = { label: "Process", heading: "", steps: [] };
+
+export function ProcessPanel({ data, update }: PanelProps) {
+  const p = data.process ?? EMPTY_PROCESS;
+  const edit = (fn: (p: NonNullable<SiteContent["process"]>) => void) =>
+    update((d) => {
+      d.process ??= structuredClone(EMPTY_PROCESS);
+      fn(d.process);
+    });
+  const steps = Array.from({ length: 4 }, (_, i) => p.steps[i] ?? { n: "", h: "", p: "" });
+  const setStep = (i: number, patch: Partial<(typeof steps)[number]>) =>
+    edit((x) => {
+      x.steps = steps.map((s, k) => (k === i ? { ...s, ...patch } : s));
+    });
   return (
     <div className="space-y-10">
       <div className="space-y-6">
         <Grid>
-          <Field label="Name" value={h.name} onChange={(v) => update((d) => (d.hero.name = v))} />
-          <Field label="Tagline" value={h.tagline} onChange={(v) => update((d) => (d.hero.tagline = v))} />
+          <Field label="Label" value={p.label} onChange={(v) => edit((x) => (x.label = v))} />
+          <Field label="Heading" value={p.heading} onChange={(v) => edit((x) => (x.heading = v))} />
         </Grid>
-        <Field label="Location" value={h.location} onChange={(v) => update((d) => (d.hero.location = v))} />
-        <Field label="Headline" multiline rows={2} value={h.headline} onChange={(v) => update((d) => (d.hero.headline = v))} />
-        <Field label="Subheading" multiline rows={3} value={h.subheading} onChange={(v) => update((d) => (d.hero.subheading = v))} />
+      </div>
+      <div className="space-y-6">
+        <p className={LABEL}>Steps</p>
+        <p className="text-caption text-text-muted -mt-4">
+          Four steps, top to bottom. Each one lights up its part of the phone layout, in this order.
+        </p>
+        {steps.map((s, i) => (
+          <div key={i} className="border border-border p-5 space-y-4">
+            <span className="text-label tabular-nums text-accent">{pad(i + 1)}</span>
+            <Grid>
+              <Field label="Measurement" value={s.n} placeholder="62 × 58" onChange={(n) => setStep(i, { n })} />
+              <Field label="Title" value={s.h} onChange={(h) => setStep(i, { h })} />
+            </Grid>
+            <Field label="Text" multiline rows={2} value={s.p} onChange={(v) => setStep(i, { p: v })} />
+          </div>
+        ))}
+      </div>
+      <Grid>
+        <Field label="Link" placeholder="https://" value={p.link ?? ""} onChange={(v) => edit((x) => (x.link = v || undefined))} />
+        <Field label="Link text" value={p.linkLabel ?? ""} onChange={(v) => edit((x) => (x.linkLabel = v || undefined))} />
+      </Grid>
+    </div>
+  );
+}
+
+const EMPTY_WRITING: NonNullable<SiteContent["writing"]> = { label: "Writing", intro: "", posts: [] };
+
+export function WritingPanel({ data, update }: PanelProps) {
+  const w = data.writing ?? EMPTY_WRITING;
+  const edit = (fn: (w: NonNullable<SiteContent["writing"]>) => void) =>
+    update((d) => {
+      d.writing ??= structuredClone(EMPTY_WRITING);
+      fn(d.writing);
+    });
+  return (
+    <div className="space-y-10">
+      <div className="space-y-6">
+        <Field label="Label" value={w.label} onChange={(v) => edit((x) => (x.label = v))} />
+        <Field label="Intro" multiline rows={2} value={w.intro} onChange={(v) => edit((x) => (x.intro = v))} />
+        <Field label="Profile link" placeholder="https://medium.com/@you" value={w.profile ?? ""} onChange={(v) => edit((x) => (x.profile = v || undefined))} />
       </div>
       <div>
-        <p className={`${LABEL} mb-1`}>Photo collage</p>
-        <p className="text-caption text-text-muted mb-4">Up to three. The first is the large portrait; drag to swap who leads.</p>
-        <ListEditor<HeroImage>
-          items={h.images}
-          onChange={(images) => update((d) => (d.hero.images = images))}
-          title={(i) => i.alt}
-          meta={(i) => i.src}
-          thumb={(i) => i.src}
-          create={() => ({ src: "", alt: "" })}
-          addLabel="Add photo"
-          render={(img, patch) => (
+        <p className={`${LABEL} mb-4`}>Posts</p>
+        <ListEditor<Post>
+          items={w.posts}
+          onChange={(posts) => edit((x) => (x.posts = posts))}
+          title={(p) => p.title}
+          meta={(p) => p.month}
+          create={() => ({ title: "", month: "", href: "" })}
+          addLabel="Add post"
+          render={(p, patch) => (
             <>
-              <ImageField
-                label="Photo"
-                value={img.src}
-                onChange={(src) => patch({ src })}
-                position={img.position}
-                onPosition={(position) => patch({ position: position || undefined })}
-                onError={onError}
-              />
-              <Field label="Alt text" value={img.alt} onChange={(alt) => patch({ alt })} />
+              <Grid>
+                <Field label="Title" value={p.title} onChange={(title) => patch({ title })} />
+                <Field label="Month" placeholder="December 2026" value={p.month} onChange={(month) => patch({ month })} />
+              </Grid>
+              <Field label="URL" placeholder="https://" value={p.href} onChange={(href) => patch({ href })} />
             </>
           )}
         />
-        {h.images.length > 3 && <p className="text-caption text-complement mt-3">Only the first three are shown.</p>}
       </div>
     </div>
   );

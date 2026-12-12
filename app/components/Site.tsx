@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { sectionLabel, shownProjects, siteLinks, type Section, type SiteContent } from "@/app/lib/schema";
+import { sectionLabel, shownProjects, siteLinks, themeStyle, type Section, type SiteContent } from "@/app/lib/schema";
 import SiteNav from "./site/SiteNav";
 import Pointer from "./site/Pointer";
 import BuildSection from "./site/BuildSection";
@@ -42,7 +42,7 @@ export default function Site({ initial }: { initial: SiteContent }) {
   let number = 0;
 
   return (
-    <div className="s">
+    <div className="s" style={themeStyle(content)}>
       <SiteNav links={links} home />
       <Pointer />
       <main id="main">
@@ -80,7 +80,7 @@ function renderSection(c: SiteContent, section: Section, index: number) {
     case "hero":
       return <HeroSection hero={c.hero} />;
     case "build":
-      return <BuildSection />;
+      return c.process ? <BuildSection process={c.process} /> : null;
     case "work":
       return <WorkSection projects={shownProjects(c)} />;
     case "about":

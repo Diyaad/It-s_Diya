@@ -1,3 +1,5 @@
+import type { CSSProperties } from "react";
+
 // Shape of content/site.json. Kept free of the JSON import itself so the
 // dashboard can use these types and helpers without bundling the content.
 
@@ -74,12 +76,36 @@ export type Section =
       items: { title: string; description: string; href: string }[];
     };
 
+export interface ThemeColors {
+  // Page background.
+  paper: string;
+  // Text and the dark bands.
+  ink: string;
+  // The one accent: tags, handles, highlights.
+  accent: string;
+}
+
 export interface Theme {
-  // Base hue on the OKLCH color wheel (0–360). The page travels from this hue
-  // to its complement (+180°) as you scroll, stop by stop.
+  // Hue (0–360) the dashboard's own chrome is tinted with.
   hue: number;
-  // Which way around the wheel the hue travels: 1 = clockwise, -1 = counter.
   direction: 1 | -1;
+  // The public site's three colours. Every grey is mixed from these.
+  colors?: ThemeColors;
+}
+
+export const DEFAULT_COLORS: ThemeColors = { paper: "#ffffff", ink: "#141414", accent: "#dc143c" };
+
+// CSS variables for the site's root element.
+export function themeStyle(c: SiteContent): CSSProperties {
+  const k = { ...DEFAULT_COLORS, ...c.theme.colors };
+  return { "--paper": k.paper, "--ink": k.ink, "--red": k.accent } as CSSProperties;
+}
+
+export interface ProcessStep {
+  // Short measurement shown in red, e.g. "62 × 58".
+  n: string;
+  h: string;
+  p: string;
 }
 
 export interface HeroImage {
@@ -95,7 +121,8 @@ export interface SiteContent {
     tagline: string;
     headline: string;
     subheading: string;
-    location: string;
+    // No longer shown on the site.
+    location?: string;
     images: HeroImage[];
   };
   about: {
@@ -113,6 +140,8 @@ export interface SiteContent {
   connect: { label: string; heading: string; email: string; links: LinkItem[]; footer: string };
   // Monthly writing, newest first.
   writing?: { label: string; intro: string; profile?: string; posts: Post[] };
+  // The Process section: a short vertical list beside the phone layout.
+  process?: { label: string; heading: string; steps: ProcessStep[]; link?: string; linkLabel?: string };
   sections: Section[];
 }
 
@@ -140,7 +169,7 @@ export function sectionLabel(c: SiteContent, s: Section): string {
     case "hero":
       return "Intro";
     case "build":
-      return "Process";
+      return c.process?.label || "Process";
     case "work":
       return "Work";
     case "about":

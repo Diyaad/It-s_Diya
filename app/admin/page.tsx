@@ -1,9 +1,10 @@
-import { readFile } from "node:fs/promises";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { adminEnabled, CONTENT_PATH } from "@/app/lib/admin";
+import { adminEnabled, canSave, isAuthed, needsLogin } from "@/app/lib/admin";
+import { readContent } from "@/app/lib/store";
 import type { SiteContent } from "@/app/lib/schema";
 import Dashboard from "./Dashboard";
+import Login from "./Login";
 
 export const dynamic = "force-dynamic";
 
@@ -14,7 +15,8 @@ export const metadata: Metadata = {
 
 export default async function AdminPage() {
   if (!adminEnabled) notFound();
-  // Read from disk rather than importing, so a refresh always shows the latest save.
-  const initial = JSON.parse(await readFile(CONTENT_PATH, "utf8")) as SiteContent;
-  return <Dashboard initial={initial} />;
+  if (!(await isAuthed())) return <Login />;
+  // Read the stored copy rather than importing, so a refresh always shows the latest save.
+  const initial = JSON.parse(await readContent()) as SiteContent;
+  return <Dashboard initial={initial} signOut={needsLogin} canSave={canSave} />;
 }

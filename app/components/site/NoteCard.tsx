@@ -140,8 +140,8 @@ export default function NoteCard({ email }: { email: string }) {
         )}
       </div>
       <svg className="plane" ref={plane} width="72" height="72" viewBox="0 0 32 32" aria-hidden="true">
-        <path d="M2 4l28 12L9 16z" fill="#f2efe8" />
-        <path d="M2 28l28-12L9 16z" fill="#d9d2c4" />
+        <path d="M2 4l28 12L9 16z" fill="#ffffff" />
+        <path d="M2 28l28-12L9 16z" fill="#d6d6d6" />
         <path d="M9 16h21" stroke="#dc143c" strokeWidth="1" />
       </svg>
     </form>

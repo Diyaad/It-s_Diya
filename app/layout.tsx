@@ -11,7 +11,7 @@ const plexMono = IBM_Plex_Mono({ subsets: ["latin"], weight: "500", variable: "-
 export const metadata: Metadata = {
   title: { default: "Diya Adhikari · Designer and developer", template: "%s · Diya Adhikari" },
   description:
-    "Diya Adhikari designs interfaces and builds them: research data, hiring, a neighborhood store's shelf. Austin, Texas.",
+    "Diya Adhikari designs interfaces and builds them: research data, hiring, a neighborhood store's shelf.",
   openGraph: { type: "website", siteName: "Diya Adhikari" },
 };
 

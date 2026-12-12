@@ -1,19 +1,25 @@
-import { readFile, rename, writeFile } from "node:fs/promises";
-import { adminEnabled, CONTENT_PATH, validateContent } from "@/app/lib/admin";
+import { github, guard, validateContent } from "@/app/lib/admin";
+import { readContent, writeContent } from "@/app/lib/store";
 import type { SiteContent } from "@/app/lib/content";
 
 export const dynamic = "force-dynamic";
 
-const notFound = () => new Response("Not found", { status: 404 });
-
-export async function GET() {
-  if (!adminEnabled) return notFound();
-  const raw = await readFile(CONTENT_PATH, "utf8");
-  return new Response(raw, { headers: { "content-type": "application/json" } });
+export async function GET(req: Request) {
+  const denied = await guard(req);
+  if (denied) return denied;
+  try {
+    return new Response(await readContent(), { headers: { "content-type": "application/json" } });
+  } catch (e) {
+    return Response.json({ error: e instanceof Error ? e.message : "Couldn't read content." }, { status: 502 });
+  }
 }
 
 export async function PUT(req: Request) {
-  if (!adminEnabled) return notFound();
+  const denied = await guard(req);
+  if (denied) return denied;
+  if (process.env.NODE_ENV === "production" && !github) {
+    return Response.json({ error: "Saving needs GITHUB_TOKEN and GITHUB_REPO set on the server." }, { status: 503 });
+  }
 
   let body: SiteContent;
   try {
@@ -25,9 +31,11 @@ export async function PUT(req: Request) {
   const problem = validateContent(body);
   if (problem) return Response.json({ error: problem }, { status: 422 });
 
-  // Write-then-rename so a crash mid-save never leaves a half-written file.
-  const tmp = CONTENT_PATH + ".tmp";
-  await writeFile(tmp, JSON.stringify(body, null, 2) + "\n");
-  await rename(tmp, CONTENT_PATH);
-  return Response.json({ ok: true });
+  try {
+    await writeContent(body);
+  } catch (e) {
+    return Response.json({ error: e instanceof Error ? e.message : "Save failed." }, { status: 502 });
+  }
+  // On GitHub the live site updates once the redeploy finishes.
+  return Response.json({ ok: true, deploying: !!github });
 }

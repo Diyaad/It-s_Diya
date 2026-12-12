@@ -17,7 +17,9 @@ import {
   LayoutPanel,
   PANELS,
   PhotosPanel,
+  ProcessPanel,
   ThemePanel,
+  WritingPanel,
   ProjectsPanel,
   type PanelId,
 } from "./panels";
@@ -25,7 +27,7 @@ import {
 const COALESCE_MS = 700; // keystrokes closer together than this undo as one step
 const HISTORY_LIMIT = 150;
 
-export default function Dashboard({ initial }: { initial: SiteContent }) {
+export default function Dashboard({ initial, signOut, canSave }: { initial: SiteContent; signOut: boolean; canSave: boolean }) {
   const [data, setData] = useState(initial);
   const [savedJson, setSavedJson] = useState(() => JSON.stringify(initial));
   const [panel, setPanel] = useState<PanelId>("layout");
@@ -98,7 +100,7 @@ export default function Dashboard({ initial }: { initial: SiteContent }) {
       const json = await res.json();
       if (!res.ok) throw new Error(json.error ?? "Save failed");
       setSavedJson(JSON.stringify(current.current));
-      setToast("Saved ✓");
+      setToast(json.deploying ? "Saved ✓ The live site updates in about a minute." : "Saved ✓");
     } catch (e) {
       setToast(e instanceof Error ? e.message : "Save failed");
     } finally {
@@ -112,7 +114,7 @@ export default function Dashboard({ initial }: { initial: SiteContent }) {
       const k = e.key.toLowerCase();
       if (k === "s") {
         e.preventDefault();
-        if (dirty && !saving) save();
+        if (dirty && !saving && canSave) save();
       }
       // Leave text fields their own native undo.
       const t = e.target as HTMLElement;
@@ -129,7 +131,7 @@ export default function Dashboard({ initial }: { initial: SiteContent }) {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [dirty, saving, save, undo, redo]);
+  }, [dirty, saving, canSave, save, undo, redo]);
 
   useEffect(() => {
     if (!dirty) return;
@@ -223,6 +225,19 @@ export default function Dashboard({ initial }: { initial: SiteContent }) {
             <a href="/" target="_blank" className={`${LABEL} hover:text-text-primary transition-colors`}>
               View site ↗
             </a>
+            {signOut && (
+              <button
+                type="button"
+                className={`${LABEL} hover:text-text-primary transition-colors`}
+                onClick={async () => {
+                  if (dirty && !confirm("Sign out without saving?")) return;
+                  await fetch("/api/admin/login", { method: "DELETE" });
+                  window.location.reload();
+                }}
+              >
+                Sign out
+              </button>
+            )}
             <ThemeToggle />
           </div>
         </div>
@@ -240,7 +255,9 @@ export default function Dashboard({ initial }: { initial: SiteContent }) {
                   className={`w-2 h-2 rounded-full ${dirty ? "bg-amber-500" : "bg-emerald-500"}`}
                   aria-hidden="true"
                 />
-                <span className="hidden sm:inline">{dirty ? "Unsaved changes" : "All changes saved"}</span>
+                <span className="hidden sm:inline">
+                  {!canSave ? "Saving is off: set GITHUB_TOKEN and GITHUB_REPO" : dirty ? "Unsaved changes" : "All changes saved"}
+                </span>
               </p>
               <div className="flex items-center gap-2">
                 <div className="flex border border-border">
@@ -268,7 +285,7 @@ export default function Dashboard({ initial }: { initial: SiteContent }) {
                 <button
                   type="button"
                   onClick={save}
-                  disabled={!dirty || saving}
+                  disabled={!dirty || saving || !canSave}
                   className="relative overflow-hidden text-label uppercase tracking-[0.14em] px-4 py-2.5 bg-text-primary text-bg disabled:opacity-30 transition-opacity group"
                   title="Save (⌘S)"
                 >
@@ -306,7 +323,9 @@ export default function Dashboard({ initial }: { initial: SiteContent }) {
                 <LayoutPanel data={data} update={update} goTo={setPanel} openId={openSection} setOpenId={setOpenSection} onError={onError} />
               )}
               {panel === "theme" && <ThemePanel data={data} update={update} />}
-              {panel === "hero" && <HeroPanel data={data} update={update} onError={onError} />}
+              {panel === "hero" && <HeroPanel data={data} update={update} />}
+              {panel === "process" && <ProcessPanel data={data} update={update} />}
+              {panel === "writing" && <WritingPanel data={data} update={update} />}
               {panel === "about" && <AboutPanel data={data} update={update} onError={onError} />}
               {panel === "projects" && <ProjectsPanel data={data} update={update} onError={onError} />}
               {panel === "photography" && <PhotosPanel data={data} update={update} onError={onError} />}

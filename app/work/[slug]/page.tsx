@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { content } from "@/app/lib/content";
-import { shownProjects, siteLinks } from "@/app/lib/schema";
+import { shownProjects, siteLinks, themeStyle } from "@/app/lib/schema";
 import { SiteFooter } from "@/app/components/site/Sections";
 import CaseStudy from "./CaseStudy";
 import Pointer from "@/app/components/site/Pointer";
@@ -27,7 +27,7 @@ export default async function WorkPage({ params }: { params: Promise<{ slug: str
   if (index === -1) notFound();
 
   return (
-    <div className="s">
+    <div className="s" style={themeStyle(content)}>
       <CaseStudy project={projects[index]} next={projects[(index + 1) % projects.length]} links={siteLinks(content)} />
       <SiteFooter connect={content.connect} />
       <Pointer />
